@@ -6,6 +6,17 @@
 
 @layer base {
   :root {
+    /* Design tokens da landing — Editorial Premium */
+    --lp-charcoal: 23 23 20; /* #171714 */
+    --lp-graphite: 37 35 31; /* #25231F */
+    --lp-surface: 48 45 39; /* #302D27 */
+    --lp-champagne: 208 177 124; /* #D0B17C */
+    --lp-champagne-ink: 115 90 49; /* #735A31 — acento com contraste no claro */
+    --lp-offwhite: 240 237 229; /* #F0EDE5 */
+    --lp-muted: 169 164 154; /* #A9A49A */
+    --lp-line: 57 54 47; /* #39362F */
+    --lp-paper: 233 228 217; /* #E9E4D9 */
+
     --background: 0 0% 100%;
     --foreground: 40 15% 15%;
     --card: 0 0% 100%;
@@ -34,6 +45,29 @@
     --sidebar-accent-foreground: 40 15% 15%;
     --sidebar-border: 40 20% 90%;
     --sidebar-ring: 43 74% 49%;
+  }
+
+  /* Painel administrativo — tema claro é o padrão; escuro via data-theme */
+  .admin-shell {
+    --admin-bg: 246 243 236;
+    --admin-panel: 255 255 255;
+    --admin-soft: 242 238 230;
+    --admin-text: 40 36 30;
+    --admin-muted: 110 104 94;
+    --admin-line: 57 54 47;
+    --admin-accent: 115 90 49;
+    color-scheme: light;
+  }
+
+  .admin-shell[data-theme='dark'] {
+    --admin-bg: 23 23 20;
+    --admin-panel: 37 35 31;
+    --admin-soft: 48 45 39;
+    --admin-text: 240 237 229;
+    --admin-muted: 169 164 154;
+    --admin-line: 240 237 229;
+    --admin-accent: 208 177 124;
+    color-scheme: dark;
   }
 
   .dark {
@@ -74,5 +108,106 @@
 
   body {
     @apply bg-background text-foreground;
+  }
+}
+
+/* Landing page — escopo próprio para não alterar painéis e telas internas */
+.landing {
+  @apply bg-lp-offwhite font-body text-lp-charcoal antialiased;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.landing .font-display {
+  font-family: 'Sora', ui-sans-serif, system-ui, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+.landing section[id],
+.landing footer[id] {
+  scroll-margin-top: 5.5rem;
+}
+
+.landing ::selection {
+  background-color: #d0b17c;
+  color: #171714;
+}
+
+.landing .lp-underline {
+  background-image: linear-gradient(transparent 74%, rgba(208, 177, 124, 0.35) 74%);
+  background-repeat: no-repeat;
+}
+
+.landing .lp-scrollbar-none {
+  scrollbar-width: none;
+}
+
+.landing .lp-scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
+/* Textura sutil de papel no hero — sem imagens externas. */
+.landing .lp-grain::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.landing .lp-reveal {
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.landing .lp-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.landing .lp-hero-in {
+  animation: lp-hero-in 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.landing .lp-hero-in-late {
+  animation: lp-hero-in 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.18s both;
+}
+
+@keyframes lp-hero-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .landing *,
+  .landing *::before,
+  .landing *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+  }
+
+  .landing .lp-reveal {
+    opacity: 1;
+    transform: none;
   }
 }

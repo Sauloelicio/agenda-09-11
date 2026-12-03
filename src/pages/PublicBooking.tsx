@@ -1,27 +1,19 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { useParams, Link } from 'react-router-dom';
-import { 
-  Calendar as CalendarIcon, 
-  CalendarDays,
-  Sparkles, 
-  Lock, 
-  User, 
-  Phone, 
-  Clock, 
-  CheckCircle2, 
-  MessageSquare, 
-  Scissors, 
-  Dumbbell, 
-  Briefcase, 
-  ArrowLeft,
-  AlertCircle
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useParams, useSearchParams, Link } from 'react-router-dom';
+import {
+  Calendar as CalendarIcon,
+  CheckCircle2,
+  Dumbbell,
+  Lock,
+  RefreshCw,
+  Scissors,
+  Sparkles,
+  AlertCircle,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Calendar } from '@/components/ui/calendar';
 import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { useSaas } from '@/contexts/SaasContext';
@@ -30,6 +22,11 @@ import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
+import { digitsOnly, formatPhone, isValidPhone } from '@/lib/phone';
+import { BookingStepper, type BookingStep } from '@/components/public-booking/BookingStepper';
+import { ServiceStep } from '@/components/public-booking/ServiceStep';
+import { TimeStep } from '@/components/public-booking/TimeStep';
+import { ConfirmStep } from '@/components/public-booking/ConfirmStep';
 
 const hexToHsl = (hex: string) => {
   const normalized = hex.replace('#', '');
@@ -88,11 +85,13 @@ const getThemeStyle = (color: string, style: SiteStyle): React.CSSProperties => 
 
 export const PublicBooking = () => {
   const { slug } = useParams<{ slug: string }>();
-  const { 
-    getTenantBySlug, 
+  const [searchParams] = useSearchParams();
+  const isEmbedded = searchParams.has('embed');
+  const {
+    getTenantBySlug,
     setCurrentTenant,
-    services: allServices, 
-    professionals: allPros, 
+    services: allServices,
+    professionals: allPros,
     appointments,
     loadPublicTenantPage,
     findPublicAppointments,
@@ -113,6 +112,10 @@ export const PublicBooking = () => {
   const [remoteSlots, setRemoteSlots] = useState<{ time: string; remainingCapacity: number }[]>([]);
   const [dayRemaining, setDayRemaining] = useState<number | null>(null);
   const [dayVersion, setDayVersion] = useState(0);
+  const [slotVersion, setSlotVersion] = useState(0);
+  const [slotsLoading, setSlotsLoading] = useState(false);
+  const [dayLoading, setDayLoading] = useState(false);
+  const [availabilityError, setAvailabilityError] = useState<string | null>(null);
   const [remoteAppointments, setRemoteAppointments] = useState<Awaited<ReturnType<typeof findPublicAppointments>>>([]);
   const [lookupError, setLookupError] = useState<string | null>(null);
   const tenant = remoteWorkspace?.tenant ?? localTenant;
@@ -121,41 +124,60 @@ export const PublicBooking = () => {
   const isDayMode = tenant?.settings.booking_mode === 'day';
   const hasTenantLogo = Boolean(tenant?.logo_url) && !logoFailed;
 
-  let logoBoxClassName = 'h-10 w-10 bg-primary/10 text-primary sm:h-12 sm:w-12';
-  if (hasTenantLogo) {
-    logoBoxClassName = logoIsWide
-      ? 'h-20 w-32 border border-border bg-background sm:h-24 sm:w-44'
-      : 'h-20 w-20 border border-border bg-background sm:h-24 sm:w-24 lg:h-28 lg:w-28';
-  }
-
-  useEffect(() => {
-    setLogoFailed(false);
-    setLogoIsWide(false);
-  }, [tenant?.logo_url]);
-
   // Form State
+  const [step, setStep] = useState<BookingStep>('service');
   const [clientName, setClientName] = useState('');
   const [clientPhone, setClientPhone] = useState('');
-  const [selectedServiceId, setSelectedServiceId] = useState<string>('');
-  const [selectedProId, setSelectedProId] = useState<string>('');
-  const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date());
-  const [selectedTime, setSelectedTime] = useState<string>('');
+  const [nameError, setNameError] = useState<string | null>(null);
+  const [phoneError, setPhoneError] = useState<string | null>(null);
+  const [selectedServiceId, setSelectedServiceId] = useState('');
+  const [selectedProId, setSelectedProId] = useState('');
+  const [selectedDate, setSelectedDate] = useState<Date | undefined>();
+  const [selectedTime, setSelectedTime] = useState('');
+  const [showCalendar, setShowCalendar] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const [isBooked, setIsBooked] = useState(false);
   const bookedTimeoutRef = useRef<number | null>(null);
+  const whatsappTimeoutRef = useRef<number | null>(null);
 
   // My Appointments Lookup State
   const [lookupPhone, setLookupPhone] = useState('');
   const [isLookupOpen, setIsLookupOpen] = useState(false);
 
-  const tenantServices = (isRemoteTenant && remoteWorkspace?.tenant.id === tenant?.id
-    ? remoteWorkspace.services
-    : allServices.filter((service) => service.tenant_id === tenant?.id))
-    .filter((service) => service.active);
-  const tenantPros = (isRemoteTenant && remoteWorkspace?.tenant.id === tenant?.id
-    ? remoteWorkspace.professionals
-    : allPros.filter((professional) => professional.tenant_id === tenant?.id))
-    .filter((professional) => professional.active);
-  const selectedService = tenantServices.find((service) => service.id === selectedServiceId) ?? tenantServices[0];
+  const tenantServices = useMemo(() => {
+    const source = isRemoteTenant && remoteWorkspace?.tenant.id === tenant?.id
+      ? remoteWorkspace.services
+      : allServices.filter((service) => service.tenant_id === tenant?.id);
+    return source.filter((service) => service.active).sort((a, b) => a.sort_order - b.sort_order);
+  }, [allServices, isRemoteTenant, remoteWorkspace, tenant?.id]);
+  const tenantPros = useMemo(() => {
+    const source = isRemoteTenant && remoteWorkspace?.tenant.id === tenant?.id
+      ? remoteWorkspace.professionals
+      : allPros.filter((professional) => professional.tenant_id === tenant?.id);
+    return source.filter((professional) => professional.active);
+  }, [allPros, isRemoteTenant, remoteWorkspace, tenant?.id]);
+  const selectedService = tenantServices.find((service) => service.id === selectedServiceId) ?? null;
+  const selectedProfessionalName = tenantPros.find((professional) => professional.id === selectedProId)?.name;
+  const selectablePros = tenant?.segment === 'gym' ? [] : tenantPros;
+
+  const bookingDays = useMemo(() => {
+    if (!tenant) return [];
+    const days: Date[] = [];
+    const cursor = new Date();
+    cursor.setHours(0, 0, 0, 0);
+
+    for (let offset = 0; offset < 30 && days.length < 7; offset += 1) {
+      const date = new Date(cursor);
+      date.setDate(cursor.getDate() + offset);
+      if (tenant.settings.open_weekdays.includes(date.getDay())) days.push(date);
+    }
+    return days;
+  }, [tenant]);
+
+  useEffect(() => {
+    setLogoFailed(false);
+    setLogoIsWide(false);
+  }, [tenant?.logo_url]);
 
   useEffect(() => {
     if (!slug) {
@@ -189,21 +211,22 @@ export const PublicBooking = () => {
     return () => { active = false; };
   }, [slug, loadPublicTenantPage, localTenant?.id]);
 
+  // Quando há apenas um serviço, ele já vem selecionado.
   useEffect(() => {
     if (!tenant || selectedServiceId) return;
-    const sourceServices = isRemoteTenant && remoteWorkspace?.tenant.id === tenant.id
-      ? remoteWorkspace.services
-      : allServices;
-    const firstService = sourceServices.find((service) => service.tenant_id === tenant.id && service.active);
-    if (firstService) setSelectedServiceId(firstService.id);
-  }, [allServices, isRemoteTenant, remoteWorkspace, selectedServiceId, tenant]);
+    const firstService = tenantServices[0];
+    if (tenantServices.length === 1 && firstService) setSelectedServiceId(firstService.id);
+  }, [selectedServiceId, tenant, tenantServices]);
 
   useEffect(() => {
-    if (!isRemoteTenant || !tenant || !selectedDate || !selectedService || !remoteCanBook) {
+    if (isDayMode || !isRemoteTenant || !tenant || !selectedDate || !selectedService || !remoteCanBook) {
       setRemoteSlots([]);
+      setSlotsLoading(false);
       return;
     }
     let active = true;
+    setSlotsLoading(true);
+    setAvailabilityError(null);
     getRemoteAvailableSlots({
       tenantId: tenant.id,
       date: selectedDate,
@@ -217,18 +240,23 @@ export const PublicBooking = () => {
       console.error('Unable to load available slots:', error);
       if (active) {
         setRemoteSlots([]);
-        toast.error('Não foi possível consultar os horários disponíveis.');
+        setAvailabilityError('Não foi possível consultar os horários disponíveis.');
       }
+    }).finally(() => {
+      if (active) setSlotsLoading(false);
     });
     return () => { active = false; };
-  }, [getRemoteAvailableSlots, isRemoteTenant, remoteCanBook, selectedDate, selectedProId, selectedService, tenant]);
+  }, [getRemoteAvailableSlots, isDayMode, isRemoteTenant, remoteCanBook, selectedDate, selectedProId, selectedService, slotVersion, tenant]);
 
   useEffect(() => {
     if (!isDayMode || !tenant || !selectedDate || !selectedService || !remoteCanBook) {
       setDayRemaining(null);
+      setDayLoading(false);
       return;
     }
     let active = true;
+    setDayLoading(true);
+    setAvailabilityError(null);
     getDayAvailability({
       tenantId: tenant.id,
       date: selectedDate,
@@ -239,8 +267,14 @@ export const PublicBooking = () => {
       isRemote: isRemoteTenant,
     }).then((remaining) => {
       if (active) setDayRemaining(remaining);
-    }).catch(() => {
-      if (active) setDayRemaining(0);
+    }).catch((error: unknown) => {
+      console.error('Unable to load day availability:', error);
+      if (active) {
+        setDayRemaining(null);
+        setAvailabilityError('Não foi possível consultar a disponibilidade do dia.');
+      }
+    }).finally(() => {
+      if (active) setDayLoading(false);
     });
     return () => { active = false; };
   }, [dayVersion, getDayAvailability, isDayMode, isRemoteTenant, remoteCanBook, selectedDate, selectedProId, selectedService, tenant]);
@@ -272,13 +306,19 @@ export const PublicBooking = () => {
     };
   }, [findPublicAppointments, isRemoteTenant, lookupPhone, tenant]);
 
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      document.getElementById('booking-step-title')?.focus();
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [step]);
+
   // Este efeito precisa ficar antes de qualquer retorno antecipado:
   // hooks pulados em um render e chamados no seguinte geram o erro #310 do React.
   useEffect(() => {
     return () => {
-      if (bookedTimeoutRef.current !== null) {
-        window.clearTimeout(bookedTimeoutRef.current);
-      }
+      if (bookedTimeoutRef.current !== null) window.clearTimeout(bookedTimeoutRef.current);
+      if (whatsappTimeoutRef.current !== null) window.clearTimeout(whatsappTimeoutRef.current);
     };
   }, []);
 
@@ -311,7 +351,13 @@ export const PublicBooking = () => {
     );
   }
 
-  // Compute available slots
+  let logoBoxClassName = 'h-10 w-10 bg-primary/10 text-primary sm:h-12 sm:w-12';
+  if (hasTenantLogo) {
+    logoBoxClassName = logoIsWide
+      ? 'h-20 w-32 border border-border bg-background sm:h-24 sm:w-44'
+      : 'h-20 w-20 border border-border bg-background sm:h-24 sm:w-24 lg:h-28 lg:w-28';
+  }
+
   const availableSlots = isRemoteTenant
     ? remoteSlots
     : selectedDate
@@ -323,22 +369,65 @@ export const PublicBooking = () => {
       })
     : [];
 
-  const handleBooking = async () => {
-    if (isBooked) return;
-    if (!remoteCanBook) {
-      toast.error('O período gratuito desta agenda terminou. O proprietário precisa escolher um plano.');
-      return;
-    }
-    if (!clientName.trim() || !clientPhone.trim()) {
-      toast.error('Preencha seu nome e telefone.');
-      return;
-    }
+  const canContinueTime = Boolean(selectedDate)
+    && (isDayMode ? dayRemaining !== null && dayRemaining > 0 : Boolean(selectedTime))
+    && !slotsLoading
+    && !dayLoading
+    && !availabilityError;
+
+  const stepDescription = step === 'service'
+    ? 'Escolha o serviço, selecione a data e confirme em três passos. Sem login ou senha.'
+    : step === 'time'
+    ? 'Confira a disponibilidade real e escolha quando deseja ser atendido.'
+    : 'Preencha seus dados e finalize a reserva com o estabelecimento.';
+
+  const handleServiceSelect = (id: string) => {
+    if (id === selectedServiceId) return;
+    setSelectedServiceId(id);
+    setSelectedProId('');
+    setSelectedDate(undefined);
+    setSelectedTime('');
+    setShowCalendar(false);
+    setAvailabilityError(null);
+  };
+
+  const handleProfessionalChange = (id: string) => {
+    const nextId = id === 'any' ? '' : id;
+    if (nextId === selectedProId) return;
+    setSelectedProId(nextId);
+    setSelectedTime('');
+    setAvailabilityError(null);
+    setSlotVersion((version) => version + 1);
+    setDayVersion((version) => version + 1);
+  };
+
+  const handleDateSelect = (date: Date) => {
+    const nextDate = new Date(date);
+    nextDate.setHours(0, 0, 0, 0);
+    setSelectedDate(nextDate);
+    setSelectedTime('');
+    setAvailabilityError(null);
+    setSlotVersion((version) => version + 1);
+    setDayVersion((version) => version + 1);
+  };
+
+  const handleRetryAvailability = () => {
+    setAvailabilityError(null);
+    setSlotVersion((version) => version + 1);
+    setDayVersion((version) => version + 1);
+  };
+
+  const handleGoToTime = () => {
     if (!selectedService) {
-      toast.error('Selecione um serviço.');
+      toast.error('Selecione um serviço para continuar.');
       return;
     }
-    if (!selectedDate) {
-      toast.error('Escolha a data desejada.');
+    setStep('time');
+  };
+
+  const handleGoToConfirm = () => {
+    if (!selectedService || !selectedDate) {
+      toast.error('Escolha o serviço e a data desejada.');
       return;
     }
     if (isDayMode) {
@@ -351,49 +440,95 @@ export const PublicBooking = () => {
         return;
       }
     } else if (!selectedTime) {
-      toast.error('Escolha a data e o horário desejado.');
+      toast.error('Escolha um horário disponível.');
+      return;
+    }
+    setStep('confirm');
+  };
+
+  const validateClient = () => {
+    const name = clientName.trim();
+    const nameParts = name.split(/\s+/).filter(Boolean);
+    const nameIsValid = name.length >= 3 && name.length <= 100 && nameParts.length >= 2;
+    const phoneIsValid = isValidPhone(clientPhone);
+
+    setNameError(nameIsValid ? null : 'Informe seu nome completo (nome e sobrenome).');
+    setPhoneError(phoneIsValid ? null : 'Informe um telefone válido com DDD (10 ou 11 dígitos).');
+    return nameIsValid && phoneIsValid;
+  };
+
+  const handleBooking = async () => {
+    if (isBooked || submitting) return;
+    if (!remoteCanBook) {
+      toast.error('O período gratuito desta agenda terminou. O proprietário precisa escolher um plano.');
+      return;
+    }
+    if (!validateClient()) return;
+    if (!selectedService || !selectedDate) {
+      toast.error('Revise o serviço e a data do agendamento.');
+      return;
+    }
+    if (isDayMode) {
+      if (dayRemaining === null || dayRemaining <= 0) {
+        toast.error('Este dia não está mais disponível. Escolha outra data.');
+        setStep('time');
+        setDayVersion((version) => version + 1);
+        return;
+      }
+    } else if (!selectedTime) {
+      toast.error('Escolha um horário disponível.');
+      setStep('time');
       return;
     }
 
+    setSubmitting(true);
     const dateStr = format(selectedDate, 'yyyy-MM-dd');
     const res = await bookAppointment({
       tenantId: tenant.id,
       serviceId: selectedService.id,
       professionalId: selectedProId || undefined,
-      professionalName: tenantPros.find((professional) => professional.id === selectedProId)?.name,
+      professionalName: selectedProfessionalName,
       service: selectedService,
       clientName: clientName.trim(),
-      clientPhone: clientPhone.trim(),
+      clientPhone: digitsOnly(clientPhone),
       date: dateStr,
       time: isDayMode ? '00:00' : selectedTime,
     }).catch((error: unknown) => {
       console.error('Appointment creation failed:', error);
       return { success: false, error: 'Não foi possível concluir o agendamento. Tente novamente.' };
     });
+    setSubmitting(false);
 
     if (!res.success) {
-      const isFull = isDayMode && /slot_taken/i.test(res.error || '');
+      const errorText = res.error || 'Erro ao realizar agendamento.';
+      const hasConflict = /slot_taken|preenchido por outro cliente|lotado|conflito/i.test(errorText);
+      if (hasConflict) {
+        setStep('time');
+        setSelectedTime('');
+        setSlotVersion((version) => version + 1);
+        setDayVersion((version) => version + 1);
+      }
       toast.error(
-        isFull
-          ? 'Este dia acabou de ser reservado. Escolha outra data.'
-          : res.error || 'Erro ao realizar agendamento.'
+        hasConflict
+          ? isDayMode
+            ? 'Este dia acabou de ser reservado. Escolha outra data.'
+            : 'Este horário acabou de ser reservado. Escolha outro.'
+          : errorText
       );
       return;
     }
 
     if (isDayMode) setDayVersion((version) => version + 1);
 
-    // Build WhatsApp Message
     const formattedDate = format(selectedDate, "EEEE, dd 'de' MMMM", { locale: ptBR });
-    const proText = selectedProId ? `\n👤 Atendente: ${tenantPros.find(p => p.id === selectedProId)?.name}` : '';
-    
+    const proText = selectedProId ? `\n👤 Atendente: ${selectedProfessionalName}` : '';
     const scheduleLine = isDayMode
       ? `📆 Data: ${formattedDate} (dia inteiro)`
       : `📆 Data: ${formattedDate}\n⏰ Horário: ${selectedTime}`;
 
     const message = `✨ Agendamento Confirmado! ✨
 
-Olá, ${clientName}!
+Olá, ${clientName.trim()}!
 Sua reserva foi confirmada no *${tenant.name}*!
 
 ${scheduleLine}
@@ -409,48 +544,75 @@ Te esperamos ${isDayMode ? 'no dia' : 'no horário'} marcado! 🤍`;
     setIsBooked(true);
     toast.success('Agendamento realizado com sucesso!');
 
-    if (bookedTimeoutRef.current !== null) {
-      window.clearTimeout(bookedTimeoutRef.current);
-    }
+    if (bookedTimeoutRef.current !== null) window.clearTimeout(bookedTimeoutRef.current);
     bookedTimeoutRef.current = window.setTimeout(() => {
       setIsBooked(false);
       bookedTimeoutRef.current = null;
     }, 10000);
 
-    // Redirect to WhatsApp
-    window.setTimeout(() => {
-      window.open(whatsappUrl, '_blank');
+    if (whatsappTimeoutRef.current !== null) window.clearTimeout(whatsappTimeoutRef.current);
+    whatsappTimeoutRef.current = window.setTimeout(() => {
+      window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+      whatsappTimeoutRef.current = null;
     }, 1400);
   };
 
-  // Appointments for the current client's phone lookup
+  const resetBooking = () => {
+    if (bookedTimeoutRef.current !== null) window.clearTimeout(bookedTimeoutRef.current);
+    if (whatsappTimeoutRef.current !== null) window.clearTimeout(whatsappTimeoutRef.current);
+    bookedTimeoutRef.current = null;
+    whatsappTimeoutRef.current = null;
+
+    setIsBooked(false);
+    setSubmitting(false);
+    setStep('service');
+    setClientName('');
+    setClientPhone('');
+    setNameError(null);
+    setPhoneError(null);
+    setSelectedServiceId(tenantServices.length === 1 ? tenantServices[0].id : '');
+    setSelectedProId('');
+    setSelectedDate(undefined);
+    setSelectedTime('');
+    setShowCalendar(false);
+    setAvailabilityError(null);
+    setSlotVersion((version) => version + 1);
+    setDayVersion((version) => version + 1);
+  };
+
   const cleanLookup = lookupPhone.replace(/\D/g, '');
   const myAppointments = cleanLookup.length >= 8
     ? isRemoteTenant
       ? remoteAppointments
       : appointments.filter(
-        (a) => a.tenant_id === tenant.id && a.client_phone.includes(cleanLookup) && a.status === 'active'
+        (appointment) => appointment.tenant_id === tenant.id
+          && appointment.client_phone.includes(cleanLookup)
+          && appointment.status === 'active'
       )
     : [];
 
   return (
     <div
-      className="public-booking min-h-screen bg-gradient-to-br from-background via-muted/30 to-background text-foreground pb-16"
+      className={cn(
+        'public-booking min-h-screen bg-gradient-to-br from-background via-muted/30 to-background text-foreground',
+        isEmbedded ? 'pb-4' : 'pb-16',
+      )}
       data-site-style={tenant.site_style ?? 'warm'}
       style={getThemeStyle(tenant.primary_color ?? '#e54878', tenant.site_style ?? 'warm')}
     >
       {/* Dynamic Header */}
       <header className={`bg-card border-border ${tenant.site_style === 'bold' ? 'border-b-4 border-primary shadow-md' : 'border-b shadow-xs'}`}>
-        <div className="container mx-auto px-4 py-6 relative max-w-xl">
-          {/* Subtle lock link to admin panel */}
-          <Link 
-            to={isRemoteTenant ? '/admin' : `/demo/admin/${tenant.slug}`}
-            onClick={() => { if (!isRemoteTenant) setCurrentTenant(tenant); }}
-            title="Acessar Painel Administrativo" 
-            className="absolute right-4 top-4 p-2 text-muted-foreground/40 hover:text-foreground transition-colors"
-          >
-            <Lock className="h-4 w-4" />
-          </Link>
+        <div className={cn('container mx-auto px-4 relative max-w-xl', isEmbedded ? 'py-4' : 'py-6')}>
+          {!isEmbedded && (
+            <Link
+              to={isRemoteTenant ? '/admin' : `/demo/admin/${tenant.slug}`}
+              onClick={() => { if (!isRemoteTenant) setCurrentTenant(tenant); }}
+              title="Acessar Painel Administrativo"
+              className="absolute right-4 top-4 p-2 text-muted-foreground/40 hover:text-foreground transition-colors"
+            >
+              <Lock className="h-4 w-4" />
+            </Link>
+          )}
 
           <div className="flex flex-col items-center text-center space-y-2">
             <div
@@ -486,19 +648,13 @@ Te esperamos ${isDayMode ? 'no dia' : 'no horário'} marcado! 🤍`;
               {tenant.name}
             </h1>
 
-            {tenant.bio && (
-              <p className="text-xs text-muted-foreground max-w-sm">
-                {tenant.bio}
-              </p>
-            )}
+            {tenant.bio && <p className="text-xs text-muted-foreground max-w-sm">{tenant.bio}</p>}
 
             <div className="flex items-center gap-2 pt-1">
               <Badge variant="outline" className="text-[10px] font-semibold text-primary border-primary/30 bg-primary/5 uppercase tracking-wider">
                 {tenant.segment === 'barbershop' ? 'Barbearia & Salão' : tenant.segment === 'gym' ? 'Academia & Aulas' : 'Estética & Beleza'}
               </Badge>
-              {tenant.address && (
-                <span className="text-[11px] text-muted-foreground">· {tenant.address}</span>
-              )}
+              {tenant.address && <span className="text-[11px] text-muted-foreground">· {tenant.address}</span>}
             </div>
           </div>
         </div>
@@ -512,240 +668,92 @@ Te esperamos ${isDayMode ? 'no dia' : 'no horário'} marcado! 🤍`;
               <CalendarIcon className="h-5 w-5 text-primary" />
               Agende seu Horário
             </CardTitle>
-            <CardDescription className="text-xs">
-              Escolha seu serviço, selecione a data e garanta seu atendimento online.
-            </CardDescription>
+            <CardDescription className="text-xs">{stepDescription}</CardDescription>
           </CardHeader>
 
-          <CardContent className="space-y-6 pt-2">
+          <BookingStepper current={step} onNavigate={(target) => setStep(target)} />
+
+          <CardContent className="space-y-5 pt-5">
             {!remoteCanBook && (
               <div role="status" className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-sm text-amber-800 dark:text-amber-300">
                 O período gratuito desta agenda terminou. Novos agendamentos estão temporariamente indisponíveis.
               </div>
             )}
 
-            {/* 1. Client Information */}
-            <div className="space-y-3">
-              <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-                <User className="h-3.5 w-3.5 text-primary" />
-                Seus Dados
-              </span>
+            {step === 'service' && (
+              <ServiceStep
+                services={tenantServices}
+                selectedId={selectedServiceId}
+                segment={tenant.segment}
+                onSelect={handleServiceSelect}
+                onContinue={handleGoToTime}
+              />
+            )}
 
-              <div className="grid gap-3">
-                <div className="space-y-1">
-                  <Label htmlFor="client-name" className="text-xs">Seu Nome Completo</Label>
-                  <Input
-                    id="client-name"
-                    placeholder="Ex: João da Silva"
-                    value={clientName}
-                    onChange={(e) => setClientName(e.target.value)}
-                  />
-                </div>
-
-                <div className="space-y-1">
-                  <Label htmlFor="client-phone" className="text-xs">Seu WhatsApp</Label>
-                  <Input
-                    id="client-phone"
-                    placeholder="(00) 00000-0000"
-                    value={clientPhone}
-                    onChange={(e) => setClientPhone(e.target.value)}
-                  />
-                </div>
-              </div>
-            </div>
-
-            {/* 2. Service Selection */}
-            <div className="space-y-3">
-              <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-                <Sparkles className="h-3.5 w-3.5 text-primary" />
-                Serviço Desejado
-              </span>
-
-              <Select value={selectedServiceId} onValueChange={(val) => {
-                setSelectedServiceId(val);
-                setSelectedTime('');
-              }}>
-                <SelectTrigger className="h-11">
-                  <SelectValue placeholder="Selecione o serviço" />
-                </SelectTrigger>
-                <SelectContent>
-                  {tenantServices.map((srv) => (
-                    <SelectItem key={srv.id} value={srv.id}>
-                      <div className="flex items-center justify-between gap-4 w-full">
-                        <span className="font-medium">{srv.name}</span>
-                        <span className="text-xs text-muted-foreground font-mono">
-                          {srv.duration_minutes} min · R$ {srv.price.toFixed(2)}
-                        </span>
-                      </div>
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            {/* 3. Professional Selection (If business has professionals) */}
-            {tenantPros.length > 0 && tenant.segment !== 'gym' && (
-              <div className="space-y-3">
-                <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-                  <User className="h-3.5 w-3.5 text-primary" />
-                  Profissional Preferido
-                </span>
-
-                <Select value={selectedProId || 'any'} onValueChange={(val) => {
-                  setSelectedProId(val === 'any' ? '' : val);
-                  setSelectedTime('');
-                }}>
-                  <SelectTrigger className="h-10 text-xs">
-                    <SelectValue placeholder="Qualquer profissional disponível" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="any">Qualquer profissional disponível</SelectItem>
-                    {tenantPros.map((pro) => (
-                      <SelectItem key={pro.id} value={pro.id}>
-                        {pro.name} ({pro.role})
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+            {step !== 'service' && !selectedService && (
+              <div className="rounded-xl border border-dashed border-border p-6 text-center text-xs text-muted-foreground">
+                Selecione um serviço para continuar.
+                <Button type="button" variant="outline" size="sm" className="mt-3 h-9" onClick={() => setStep('service')}>
+                  Voltar aos serviços
+                </Button>
               </div>
             )}
 
-            {/* 4. Date Picker */}
-            <div className="space-y-3">
-              <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-                <CalendarIcon className="h-3.5 w-3.5 text-primary" />
-                Escolha a Data
-              </span>
-
-              <div className="flex justify-center border border-border rounded-xl p-2 bg-card">
-                <Calendar
-                  mode="single"
-                  locale={ptBR}
-                  selected={selectedDate}
-                  onSelect={(d) => {
-                    if (d) {
-                      setSelectedDate(d);
-                      setSelectedTime('');
-                    }
-                  }}
-                  disabled={(d) => {
-                    const isPast = d < new Date(new Date().setHours(0,0,0,0));
-                    const isClosed = !tenant.settings.open_weekdays.includes(d.getDay());
-                    return isPast || isClosed;
-                  }}
-                  className="rounded-lg"
-                />
-              </div>
-            </div>
-
-            {/* 5. Available slots or day availability */}
-            <div className="space-y-3">
-              <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center justify-between">
-                <span className="flex items-center gap-1.5">
-                  {isDayMode ? (
-                    <CalendarDays className="h-3.5 w-3.5 text-primary" />
-                  ) : (
-                    <Clock className="h-3.5 w-3.5 text-primary" />
-                  )}
-                  {isDayMode ? 'Disponibilidade do Dia' : 'Horários Disponíveis'}
-                </span>
-                {selectedDate && (
-                  <span className="text-[11px] font-normal text-muted-foreground capitalize">
-                    {format(selectedDate, "EEEE, dd/MM", { locale: ptBR })}
-                  </span>
-                )}
-              </span>
-
-              {isDayMode ? (
-                <div className="p-4 rounded-xl border border-primary/20 bg-primary/5 text-center text-xs text-muted-foreground">
-                  {!selectedDate ? (
-                    'Escolha uma data no calendário para ver as vagas do dia.'
-                  ) : dayRemaining === null ? (
-                    'Consultando vagas...'
-                  ) : dayRemaining > 0 ? (
-                    <>
-                      <span className="font-bold text-primary">
-                        {dayRemaining} {dayRemaining === 1 ? 'vaga disponível' : 'vagas disponíveis'}
-                      </span>
-                      <span className="block text-[11px] mt-1">
-                        Dia inteiro · sem horário fixo
-                      </span>
-                    </>
-                  ) : (
-                    'Este dia está lotado. Por favor, escolha outra data.'
-                  )}
-                </div>
-              ) : availableSlots.length === 0 ? (
-                <div className="p-4 rounded-xl border border-dashed border-border text-center text-xs text-muted-foreground">
-                  Nenhum horário disponível para esta data. Por favor, escolha outro dia.
-                </div>
-              ) : (
-                <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
-                  {availableSlots.map(({ time, remainingCapacity }) => {
-                    const isSelected = selectedTime === time;
-                    return (
-                      <Button
-                        key={time}
-                        type="button"
-                        size="sm"
-                        variant={isSelected ? 'default' : 'outline'}
-                        className={`h-11 flex flex-col items-center justify-center relative ${
-                          isSelected ? 'font-bold shadow-md shadow-primary/25' : ''
-                        }`}
-                        onClick={() => setSelectedTime(time)}
-                      >
-                        <span className="text-xs">{time}</span>
-                        {selectedService && selectedService.max_capacity > 1 && (
-                          <span className="text-[9px] opacity-75">
-                            {remainingCapacity} {remainingCapacity === 1 ? 'vaga' : 'vagas'}
-                          </span>
-                        )}
-                      </Button>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-
-            {/* 6. Summary & Schedule Button */}
-            {selectedService && selectedDate && (isDayMode ? dayRemaining !== null : Boolean(selectedTime)) && (
-              <div className="p-3.5 rounded-xl border border-primary/20 bg-primary/5 space-y-1.5 text-xs">
-                <div className="flex justify-between font-semibold text-foreground">
-                  <span>Resumo do Agendamento:</span>
-                  <span className="text-primary font-bold">R$ {selectedService.price.toFixed(2)}</span>
-                </div>
-                <p className="text-muted-foreground">
-                  📅 {format(selectedDate, "dd/MM/yyyy", { locale: ptBR })}
-                  {isDayMode ? ' (dia inteiro)' : ` às ${selectedTime}`}
-                </p>
-                <p className="text-muted-foreground">
-                  ✨ {selectedService.name} {isDayMode ? '· Dia inteiro' : `(${selectedService.duration_minutes} min)`}
-                </p>
-              </div>
+            {step === 'time' && selectedService && (
+              <TimeStep
+                service={selectedService}
+                days={bookingDays}
+                selectedDate={selectedDate}
+                onSelectDate={handleDateSelect}
+                showCalendar={showCalendar}
+                onToggleCalendar={() => setShowCalendar((value) => !value)}
+                openWeekdays={tenant.settings.open_weekdays}
+                isDayMode={isDayMode}
+                professionals={selectablePros}
+                selectedProId={selectedProId}
+                onSelectProfessional={handleProfessionalChange}
+                slots={availableSlots}
+                dayRemaining={dayRemaining}
+                availabilityLoading={slotsLoading || dayLoading}
+                availabilityError={availabilityError}
+                onRetryAvailability={handleRetryAvailability}
+                selectedTime={selectedTime}
+                onSelectTime={(time) => { setSelectedTime(time); setAvailabilityError(null); }}
+                canContinue={canContinueTime}
+                onBack={() => setStep('service')}
+                onContinue={handleGoToConfirm}
+              />
             )}
 
-            <Button
-              className="w-full h-12 text-base font-bold shadow-lg shadow-primary/25 gap-2"
-              disabled={
-                isBooked ||
-                !remoteCanBook ||
-                !clientName.trim() ||
-                !clientPhone.trim() ||
-                (!isDayMode && !selectedTime) ||
-                (isDayMode && dayRemaining !== null && dayRemaining <= 0)
-              }
-              onClick={handleBooking}
-            >
-              {isBooked ? (
-                <CheckCircle2 className="h-5 w-5" />
-              ) : (
-                <MessageSquare className="h-5 w-5" />
-              )}
-              {isBooked ? 'Agendamento confirmado' : 'Confirmar Agendamento pelo WhatsApp'}
-            </Button>
+            {step === 'confirm' && selectedService && selectedDate && (
+              <ConfirmStep
+                tenantName={tenant.name}
+                service={selectedService}
+                selectedDate={selectedDate}
+                selectedTime={selectedTime}
+                isDayMode={isDayMode}
+                professionalName={selectedProfessionalName}
+                clientName={clientName}
+                clientPhone={clientPhone}
+                nameError={nameError}
+                phoneError={phoneError}
+                submitting={submitting}
+                canBook={remoteCanBook}
+                onNameChange={(value) => {
+                  setClientName(value);
+                  if (nameError) setNameError(null);
+                }}
+                onPhoneChange={(value) => {
+                  setClientPhone(formatPhone(value));
+                  if (phoneError) setPhoneError(null);
+                }}
+                onBack={() => setStep('time')}
+                onConfirm={handleBooking}
+              />
+            )}
 
             {/* Reagendar / Cancelar lookup dialog */}
-            <div className="text-center pt-2">
+            <div className="text-center pt-1">
               <Dialog open={isLookupOpen} onOpenChange={setIsLookupOpen}>
                 <DialogTrigger asChild>
                   <button className="text-xs text-muted-foreground hover:text-foreground underline">
@@ -762,7 +770,7 @@ Te esperamos ${isDayMode ? 'no dia' : 'no horário'} marcado! 🤍`;
                       <Input
                         placeholder="(00) 00000-0000"
                         value={lookupPhone}
-                        onChange={(e) => setLookupPhone(e.target.value)}
+                        onChange={(event) => setLookupPhone(formatPhone(event.target.value))}
                       />
                     </div>
 
@@ -770,19 +778,19 @@ Te esperamos ${isDayMode ? 'no dia' : 'no horário'} marcado! 🤍`;
                       <p className="text-xs text-destructive text-center py-4">{lookupError}</p>
                     ) : myAppointments.length === 0 ? (
                       <p className="text-xs text-muted-foreground text-center py-4">
-                        {cleanLookup.length >= 8 
-                          ? 'Nenhum agendamento ativo encontrado com este número.' 
+                        {cleanLookup.length >= 8
+                          ? 'Nenhum agendamento ativo encontrado com este número.'
                           : 'Digite seu telefone completo para buscar seus horários.'}
                       </p>
                     ) : (
                       <div className="space-y-2">
-                        {myAppointments.map((a) => (
-                          <div key={a.id} className="p-3 rounded-lg border border-border flex items-center justify-between text-xs">
+                        {myAppointments.map((appointment) => (
+                          <div key={appointment.id} className="p-3 rounded-lg border border-border flex items-center justify-between text-xs">
                             <div>
                               <p className="font-bold text-foreground">
-                                {a.date} {a.time === '00:00' ? '(dia inteiro)' : `às ${a.time}`}
+                                {appointment.date} {appointment.time === '00:00' ? '(dia inteiro)' : `às ${appointment.time}`}
                               </p>
-                              <p className="text-muted-foreground">{a.service_name}</p>
+                              <p className="text-muted-foreground">{appointment.service_name}</p>
                             </div>
                             <Button
                               size="sm"
@@ -793,13 +801,13 @@ Te esperamos ${isDayMode ? 'no dia' : 'no horário'} marcado! 🤍`;
                                   try {
                                     if (isRemoteTenant) {
                                       await changePublicAppointment({
-                                        appointmentId: a.id,
+                                        appointmentId: appointment.id,
                                         phone: lookupPhone,
                                         cancel: true,
                                       });
-                                      setRemoteAppointments((previous) => previous.filter((item) => item.id !== a.id));
+                                      setRemoteAppointments((previous) => previous.filter((item) => item.id !== appointment.id));
                                     } else {
-                                      await cancelAppointment(a.id);
+                                      await cancelAppointment(appointment.id);
                                     }
                                     toast.success('Agendamento cancelado');
                                   } catch (error) {
@@ -840,13 +848,16 @@ Te esperamos ${isDayMode ? 'no dia' : 'no horário'} marcado! 🤍`;
                 <div className="rounded-xl border border-primary/20 bg-primary/5 p-3 text-xs text-muted-foreground space-y-1">
                   <p className="font-semibold text-foreground">{selectedService.name}</p>
                   <p>
-                    {format(selectedDate, "dd/MM/yyyy", { locale: ptBR })}
+                    {format(selectedDate, 'dd/MM/yyyy', { locale: ptBR })}
                     {isDayMode ? ' (dia inteiro)' : selectedTime ? ` às ${selectedTime}` : ''}
                   </p>
+                  <p className="font-medium text-foreground">{clientName.trim()}</p>
                 </div>
-                <p className="text-xs text-muted-foreground animate-pulse">
-                  Abrindo o WhatsApp...
-                </p>
+                <p className="text-xs text-muted-foreground animate-pulse">Abrindo o WhatsApp...</p>
+                <Button type="button" variant="outline" className="h-10 w-full gap-2 text-xs" onClick={resetBooking}>
+                  <RefreshCw className="h-3.5 w-3.5" />
+                  Fazer novo agendamento
+                </Button>
               </div>
             </div>
           )}
@@ -855,4 +866,5 @@ Te esperamos ${isDayMode ? 'no dia' : 'no horário'} marcado! 🤍`;
     </div>
   );
 };
+
 export default PublicBooking;

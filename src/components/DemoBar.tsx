@@ -26,6 +26,8 @@ export const DemoBar = () => {
   const { isAuthenticated } = useAuth();
   const [isExpanded, setIsExpanded] = useState(true);
   const [isDismissed, setIsDismissed] = useState(false);
+  const searchParams = new URLSearchParams(location.search);
+  const isEmbedded = searchParams.has('embed');
 
   const isDemoBooking = tenants.some(
     (tenant) =>
@@ -34,6 +36,7 @@ export const DemoBar = () => {
   );
   if (!isDemoBooking) return null;
   if (isDismissed) return null;
+  if (isEmbedded) return null;
 
   const goToTenant = (slug: string) => {
     const found = tenants.find((t) => t.slug === slug);
