@@ -38,6 +38,14 @@ export type Database = {
           subscription_status: string
           trial_started_at: string
           trial_ends_at: string
+          billing_customer_id: string | null
+          billing_subscription_id: string | null
+          billing_checkout_id: string | null
+          billing_method: 'CARD' | 'PIX' | null
+          billing_tax_id: string | null
+          current_period_end: string | null
+          billing_reminder_stage: number
+          billing_updated_at: string | null
           created_at: string
           updated_at: string
         },
@@ -57,6 +65,14 @@ export type Database = {
           subscription_status?: string
           trial_started_at?: string
           trial_ends_at?: string
+          billing_customer_id?: string | null
+          billing_subscription_id?: string | null
+          billing_checkout_id?: string | null
+          billing_method?: 'CARD' | 'PIX' | null
+          billing_tax_id?: string | null
+          current_period_end?: string | null
+          billing_reminder_stage?: number
+          billing_updated_at?: string | null
           created_at?: string
           updated_at?: string
         },
@@ -71,6 +87,14 @@ export type Database = {
           site_style?: string
           bio?: string | null
           address?: string | null
+          billing_customer_id?: string | null
+          billing_subscription_id?: string | null
+          billing_checkout_id?: string | null
+          billing_method?: 'CARD' | 'PIX' | null
+          billing_tax_id?: string | null
+          current_period_end?: string | null
+          billing_reminder_stage?: number
+          billing_updated_at?: string | null
           updated_at?: string
         }
       >
@@ -83,6 +107,36 @@ export type Database = {
         { user_id: string; note: string | null; created_at: string },
         { user_id: string; note?: string | null; created_at?: string },
         { note?: string | null }
+      >
+      profiles: TableShape<
+        {
+          id: string
+          email: string | null
+          full_name: string | null
+          avatar_url: string | null
+          provider: string
+          email_verified: boolean
+          created_at: string
+          updated_at: string
+        },
+        {
+          id: string
+          email?: string | null
+          full_name?: string | null
+          avatar_url?: string | null
+          provider?: string
+          email_verified?: boolean
+          created_at?: string
+          updated_at?: string
+        },
+        {
+          email?: string | null
+          full_name?: string | null
+          avatar_url?: string | null
+          provider?: string
+          email_verified?: boolean
+          updated_at?: string
+        }
       >
       tenant_settings: TableShape<
         {
@@ -271,6 +325,7 @@ export type Database = {
       }
       business_settings: {
         Row: {
+          booking_mode: string
           close_time: string
           id: number
           lunch_end: string | null
@@ -282,6 +337,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          booking_mode?: string
           close_time?: string
           id?: number
           lunch_end?: string | null
@@ -293,6 +349,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          booking_mode?: string
           close_time?: string
           id?: number
           lunch_end?: string | null

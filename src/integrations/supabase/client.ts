@@ -42,5 +42,9 @@ export const supabase = createClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABL
     storage: brokeredPreviewStorage(),
     persistSession: true,
     autoRefreshToken: true,
+    // OAuth 2.0 com Authorization Code + PKCE. O callback /auth/callback é
+    // processado automaticamente pelo supabase-js ao carregar a página.
+    flowType: 'pkce',
+    detectSessionInUrl: true,
   }
 });

@@ -9,12 +9,14 @@ import {
   ArrowLeft,
   Sparkles,
   ShieldCheck,
+  MailCheck,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { GoogleIcon } from '@/components/icons/GoogleIcon';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
 
@@ -31,6 +33,8 @@ export const LoginPage: React.FC<LoginPageProps> = ({ redirectTo }) => {
   const {
     login,
     register,
+    loginWithGoogle,
+    resendConfirmation,
     requestPasswordReset,
     updatePassword,
     isPasswordRecovery,
@@ -55,6 +59,9 @@ export const LoginPage: React.FC<LoginPageProps> = ({ redirectTo }) => {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [recoverySent, setRecoverySent] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
+  const [pendingEmail, setPendingEmail] = useState<string | null>(null);
+  const [resendLoading, setResendLoading] = useState(false);
 
   React.useEffect(() => {
     if (isPasswordRecovery) setMode('update-password');
@@ -117,8 +124,15 @@ export const LoginPage: React.FC<LoginPageProps> = ({ redirectTo }) => {
           return;
         }
 
-        // Cadastro sem confirmação: a conta já nasce ativa, então seguimos
-        // direto para o sistema.
+        if (result.requiresEmailConfirmation) {
+          // Preserva o destino (ex.: onboarding) até o clique no link do
+          // e-mail, que abre /auth/callback em uma nova navegação.
+          sessionStorage.setItem('auth_next', destination);
+          setPendingEmail(email.trim().toLowerCase());
+          toast.success('Conta criada! Confirme seu e-mail para entrar.');
+          return;
+        }
+
         toast.success('Conta criada! Bem-vindo(a).');
         navigate(destination, { replace: true });
       } else {
@@ -138,6 +152,85 @@ export const LoginPage: React.FC<LoginPageProps> = ({ redirectTo }) => {
       setIsLoading(false);
     }
   };
+
+  const handleGoogleLogin = async () => {
+    setGoogleLoading(true);
+    const result = await loginWithGoogle(destination);
+    if (!result.success) {
+      toast.error(result.error);
+      setGoogleLoading(false);
+    }
+    // Em caso de sucesso o navegador é redirecionado ao Google; mantemos o
+    // estado de carregamento para evitar cliques repetidos.
+  };
+
+  const handleResendConfirmation = async () => {
+    if (!pendingEmail) return;
+    setResendLoading(true);
+    try {
+      const result = await resendConfirmation(pendingEmail);
+      if (!result.success) {
+        toast.error(result.error);
+        return;
+      }
+      toast.success('Reenviamos o link de confirmação. Confira sua caixa de entrada.');
+    } finally {
+      setResendLoading(false);
+    }
+  };
+
+  if (pendingEmail) {
+    return (
+      <div className="flex min-h-screen flex-col justify-center bg-muted/25 px-4 py-10">
+        <main className="mx-auto w-full max-w-md">
+          <div className="mb-6">
+            <Button variant="ghost" size="sm" asChild className="h-9 text-muted-foreground hover:text-foreground">
+              <Link to="/">
+                <ArrowLeft className="mr-1.5 h-4 w-4" />
+                Página inicial
+              </Link>
+            </Button>
+          </div>
+
+          <Card className="border-border/70 shadow-sm">
+            <CardHeader className="text-center">
+              <div className="mx-auto mb-2 inline-flex h-12 w-12 items-center justify-center rounded-full border border-emerald-200 bg-emerald-50 text-emerald-600 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-400">
+                <MailCheck className="h-6 w-6" aria-hidden="true" />
+              </div>
+              <CardTitle className="font-display text-xl">Confirme seu e-mail</CardTitle>
+              <CardDescription>
+                Enviamos um link de confirmação para
+                {' '}
+                <strong className="text-foreground">{pendingEmail}</strong>.
+                Abra o link para ativar sua conta.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-3 pt-2">
+              <Button
+                type="button"
+                className="h-11 w-full text-sm font-semibold"
+                onClick={handleResendConfirmation}
+                disabled={resendLoading}
+              >
+                {resendLoading ? 'Reenviando…' : 'Reenviar link de confirmação'}
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                className="h-11 w-full"
+                onClick={() => { setPendingEmail(null); setMode('login'); }}
+              >
+                Já confirmei, quero entrar
+              </Button>
+              <p className="pt-1 text-center text-[11px] leading-relaxed text-muted-foreground">
+                Não recebeu? Verifique a caixa de spam ou confira se o endereço está correto.
+              </p>
+            </CardContent>
+          </Card>
+        </main>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-background via-muted/20 to-background flex flex-col justify-center py-10 px-4">

@@ -36,7 +36,7 @@ Para parar tudo depois dos testes:
 | Restart ambos | `.\dev.bat restart-all` | `./dev.sh restart-all` |
 | Ver status | `.\dev.bat status` | `./dev.sh status` |
 | Recriar banco do zero | `.\dev.bat db-reset` | `./dev.sh db-reset` |
-| Banco com Studio (:54323) | `.\dev.bat db -Full` | `./dev.sh db --full` |
+| Banco com Studio (:54323) + Mailpit (:54324) | `.\dev.bat db -Full` | `./dev.sh db --full` |
 
 Dentro do WSL, entre antes com:
 
@@ -58,6 +58,10 @@ Invoke-WebRequest http://127.0.0.1:54321/auth/v1/settings -UseBasicParsing  # Au
 Usuário do seed: `demo@agendou.dev` / `demo1234`
 → `http://localhost:5173/admin` e `http://localhost:5173/agendar/demo-studio`.
 
+Cadastros novos por senha exigem confirmação de e-mail. Use `db -Full` /
+`db --full` para subir o Mailpit e abrir o link em
+`http://127.0.0.1:54324` (o retorno é `/auth/callback`).
+
 Portas:
 
 | Serviço | Endereço |
@@ -66,6 +70,7 @@ Portas:
 | API REST / Auth | `http://127.0.0.1:54321` |
 | Postgres | `postgresql://postgres:postgres@127.0.0.1:54322/postgres` |
 | Studio (`-Full` / `--full`) | `http://127.0.0.1:54323` |
+| Mailpit (`-Full` / `--full`) | `http://127.0.0.1:54324` |
 
 ## 4. Se o Docker travar
 

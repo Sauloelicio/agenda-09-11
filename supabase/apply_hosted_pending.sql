@@ -4,72 +4,15 @@
 -- Cole este arquivo inteiro no Supabase Dashboard > SQL Editor > New query > Run.
 --
 -- O que ele faz:
---   1. Ativa a conta no cadastro (trigger em auth.users), sem e-mail de
---      confirmacao, e confirma contas antigas pendentes.
---   2. Cria o super admin (master): tabela master_admins, is_master(),
+--   1. Exige confirmacao real de e-mail no cadastro por senha (remove a
+--      autoconfirmacao). Contas OAuth (Google) ja entram verificadas.
+--   2. Cria/atualiza public.profiles com RLS.
+--   3. Cria o super admin (master): tabela master_admins, is_master(),
 --      bypass de RLS para o master, RPCs do painel e vinculo automatico da
---      conta sauloelicio554@gmail.com.
+--      conta sauloelicio554@gmail.com (somente apos email_confirmed_at).
 --
 -- E seguro rodar mais de uma vez (idempotente).
 -- ==============================================================================
-
--- >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
--- FONTE: supabase/migrations/20261112120000_auto_confirm_users.sql
--- <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
--- ==============================================================================
--- Cadastro sem confirmação de e-mail
---
--- Todo usuário criado em auth.users já nasce com email_confirmed_at
--- preenchido. Com isso:
---   * o GoTrue não envia e-mail de confirmação;
---   * o signup devolve sessão e o usuário entra direto no sistema;
---   * contas antigas que ficaram pendentes são confirmadas agora.
---
--- O ajuste preferencial continua sendo desligar "Confirm email" no painel
--- (Authentication > Sign In / Providers > Email). Este trigger garante o
--- mesmo comportamento em nível de banco, inclusive para cadastros feitos
--- pela Admin API e por integrações.
--- ==============================================================================
-
-create or replace function public.auto_confirm_new_user()
-returns trigger
-language plpgsql
-security definer
-set search_path = pg_catalog, pg_temp
-as $$
-begin
-  -- confirmed_at é coluna gerada (LEAST(email_confirmed_at, phone_confirmed_at)),
-  -- portanto só email_confirmed_at precisa ser definido.
-  if new.email_confirmed_at is null then
-    new.email_confirmed_at := now();
-  end if;
-  return new;
-end;
-$$;
-
-comment on function public.auto_confirm_new_user() is
-  'Marca o usuário como confirmado no INSERT: remove a exigência de confirmação de e-mail no cadastro.';
-
-drop trigger if exists on_auth_user_created_auto_confirm on auth.users;
-create trigger on_auth_user_created_auto_confirm
-  before insert on auth.users
-  for each row
-  execute function public.auto_confirm_new_user();
-
--- O GoTrue grava em auth.users como supabase_auth_admin.
-do $$
-begin
-  if exists (select 1 from pg_roles where rolname = 'supabase_auth_admin') then
-    grant execute on function public.auto_confirm_new_user() to supabase_auth_admin;
-  end if;
-end;
-$$;
-
--- Confirma as contas que ficaram pendentes antes desta migration.
-update auth.users
-   set email_confirmed_at = now()
- where email_confirmed_at is null
-   and deleted_at is null;
 
 -- >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
 -- FONTE: supabase/migrations/20261112130000_master_admin.sql
@@ -520,6 +463,234 @@ begin
   select id into v_user_id
     from auth.users
    where lower(email) = 'sauloelicio554@gmail.com'
+     and deleted_at is null
+   limit 1;
+
+  if v_user_id is not null then
+    insert into public.master_admins (user_id, note)
+    values (v_user_id, 'super admin')
+    on conflict (user_id) do nothing;
+
+    insert into public.user_roles (user_id, role)
+    values (v_user_id, 'admin')
+    on conflict (user_id, role) do nothing;
+  end if;
+end;
+$$;
+
+-- >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+-- FONTE: supabase/migrations/20261206120000_profiles.sql
+-- <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+-- ==============================================================================
+-- PROFILES
+--
+-- Perfil público mínimo de cada usuário autenticado. Serve para:
+--   * persistir nome/avatar vindos do Google ou do cadastro por senha;
+--   * expor provider e email_verified para a UI sem ler auth.users;
+--   * permitir que o usuário atualize apenas nome e avatar (nunca o e-mail
+--     nem a marcação de verificação).
+--
+-- Idempotente: pode ser aplicada mais de uma vez.
+-- ==============================================================================
+
+create table if not exists public.profiles (
+  id uuid primary key references auth.users(id) on delete cascade,
+  email text,
+  full_name text,
+  avatar_url text,
+  provider text not null default 'email',
+  email_verified boolean not null default false,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+comment on table public.profiles is
+  'Perfil do usuário autenticado; dados públicos mínimos sincronizados com auth.users.';
+
+alter table public.profiles enable row level security;
+
+-- O usuário lê o próprio perfil. Não há leitura de perfis alheios.
+drop policy if exists profiles_select_own on public.profiles;
+create policy profiles_select_own on public.profiles
+  for select to authenticated
+  using (id = auth.uid());
+
+-- O usuário atualiza o próprio perfil, mas só pode alterar full_name/avatar_url
+-- (o grant de coluna abaixo restringe os campos graváveis).
+drop policy if exists profiles_update_own on public.profiles;
+create policy profiles_update_own on public.profiles
+  for update to authenticated
+  using (id = auth.uid())
+  with check (id = auth.uid());
+
+revoke all on public.profiles from anon, authenticated;
+grant select on public.profiles to authenticated;
+-- Apenas estas colunas podem ser atualizadas pelo cliente autenticado.
+grant update (full_name, avatar_url) on public.profiles to authenticated;
+grant all on public.profiles to service_role;
+
+-- ------------------------------------------------------------------------------
+-- Sincronização com auth.users
+-- ------------------------------------------------------------------------------
+create or replace function public.sync_user_profile()
+returns trigger
+language plpgsql
+security definer
+set search_path = pg_catalog, pg_temp
+as $$
+declare
+  v_provider text;
+  v_verified boolean;
+begin
+  v_provider := coalesce(nullif(new.raw_app_meta_data->>'provider', ''), 'email');
+  -- Contas OAuth têm o e-mail verificado pelo provedor; contas por senha só
+  -- ficam verificadas depois do clique no link enviado pelo GoTrue.
+  v_verified := new.email_confirmed_at is not null or v_provider <> 'email';
+
+  insert into public.profiles (
+    id, email, full_name, avatar_url, provider, email_verified, created_at, updated_at
+  )
+  values (
+    new.id,
+    new.email,
+    coalesce(new.raw_user_meta_data->>'full_name', new.raw_user_meta_data->>'name'),
+    coalesce(new.raw_user_meta_data->>'avatar_url', new.raw_user_meta_data->>'picture'),
+    v_provider,
+    v_verified,
+    coalesce(new.created_at, now()),
+    now()
+  )
+  on conflict (id) do update
+    set email = excluded.email,
+        full_name = coalesce(public.profiles.full_name, excluded.full_name),
+        avatar_url = coalesce(public.profiles.avatar_url, excluded.avatar_url),
+        provider = excluded.provider,
+        email_verified = excluded.email_verified,
+        updated_at = now();
+
+  return new;
+end;
+$$;
+
+comment on function public.sync_user_profile() is
+  'Cria/atualiza public.profiles a partir de auth.users (INSERT e confirmação de e-mail).';
+
+do $$
+begin
+  if exists (select 1 from pg_roles where rolname = 'supabase_auth_admin') then
+    grant execute on function public.sync_user_profile() to supabase_auth_admin;
+  end if;
+end;
+$$;
+
+drop trigger if exists on_auth_user_profile_sync on auth.users;
+create trigger on_auth_user_profile_sync
+  after insert or update of email_confirmed_at, email, raw_user_meta_data on auth.users
+  for each row
+  execute function public.sync_user_profile();
+
+-- ------------------------------------------------------------------------------
+-- Backfill dos usuários existentes
+-- ------------------------------------------------------------------------------
+insert into public.profiles (
+  id, email, full_name, avatar_url, provider, email_verified, created_at, updated_at
+)
+select
+  u.id,
+  u.email,
+  coalesce(u.raw_user_meta_data->>'full_name', u.raw_user_meta_data->>'name'),
+  coalesce(u.raw_user_meta_data->>'avatar_url', u.raw_user_meta_data->>'picture'),
+  coalesce(nullif(u.raw_app_meta_data->>'provider', ''), 'email'),
+  (u.email_confirmed_at is not null or coalesce(nullif(u.raw_app_meta_data->>'provider', ''), 'email') <> 'email'),
+  coalesce(u.created_at, now()),
+  now()
+from auth.users u
+where u.deleted_at is null
+on conflict (id) do update
+  set email = excluded.email,
+      provider = excluded.provider,
+      email_verified = excluded.email_verified,
+      updated_at = now();
+
+-- >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+-- FONTE: supabase/migrations/20261206120100_require_email_confirmation.sql
+-- <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+-- ==============================================================================
+-- CONFIRMAÇÃO REAL DE E-MAIL
+--
+-- Substitui a autoconfirmação introduzida em 20261112120000. A partir daqui:
+--   * cadastros por senha só entram depois de clicar no link do GoTrue;
+--   * contas OAuth (Google) continuam verificadas pelo próprio provedor;
+--   * o papel de master só é concedido depois que o e-mail está confirmado,
+--     impedindo que alguém crie a conta master antes do dono legítimo.
+--
+-- Idempotente: pode ser aplicada mais de uma vez.
+-- ==============================================================================
+
+-- ------------------------------------------------------------------------------
+-- 1. Remove a autoconfirmação
+-- ------------------------------------------------------------------------------
+drop trigger if exists on_auth_user_created_auto_confirm on auth.users;
+drop function if exists public.auto_confirm_new_user();
+
+-- ------------------------------------------------------------------------------
+-- 2. Master só depois do e-mail confirmado
+-- ------------------------------------------------------------------------------
+create or replace function public.register_master_user()
+returns trigger
+language plpgsql
+security definer
+set search_path = public, pg_catalog
+as $$
+begin
+  -- O trigger roda em INSERT e em UPDATE de email_confirmed_at. Enquanto o
+  -- e-mail não estiver confirmado, ninguém recebe o papel de master.
+  if new.email_confirmed_at is null then
+    return new;
+  end if;
+
+  if lower(new.email) = 'sauloelicio554@gmail.com' then
+    insert into public.master_admins (user_id, note)
+    values (new.id, 'super admin')
+    on conflict (user_id) do nothing;
+
+    insert into public.user_roles (user_id, role)
+    values (new.id, 'admin')
+    on conflict (user_id, role) do nothing;
+  end if;
+
+  return new;
+end;
+$$;
+
+comment on function public.register_master_user() is
+  'Concede o papel de super admin à conta master somente após email_confirmed_at.';
+
+do $$
+begin
+  if exists (select 1 from pg_roles where rolname = 'supabase_auth_admin') then
+    grant execute on function public.register_master_user() to supabase_auth_admin;
+  end if;
+end;
+$$;
+
+drop trigger if exists on_auth_user_created_master on auth.users;
+create trigger on_auth_user_created_master
+  after insert or update of email_confirmed_at on auth.users
+  for each row
+  execute function public.register_master_user();
+
+-- ------------------------------------------------------------------------------
+-- 3. Aplica o papel à conta master já existente (se confirmada)
+-- ------------------------------------------------------------------------------
+do $$
+declare
+  v_user_id uuid;
+begin
+  select id into v_user_id
+    from auth.users
+   where lower(email) = 'sauloelicio554@gmail.com'
+     and email_confirmed_at is not null
      and deleted_at is null
    limit 1;
 

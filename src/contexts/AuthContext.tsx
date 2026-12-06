@@ -10,6 +10,11 @@ export interface AuthUser {
   ownedTenantIds: string[];
   /** Super admin da plataforma: acessa e gerencia todos os tenants. */
   isMaster: boolean;
+  /** E-mail confirmado pelo GoTrue (senha) ou verificado pelo provedor OAuth. */
+  emailVerified: boolean;
+  /** Provedor principal da conta: 'email' ou 'google'. */
+  authProvider: string;
+  avatarUrl: string | null;
 }
 
 interface RegisterParams {
@@ -26,6 +31,8 @@ interface LoginParams {
 interface AuthResult {
   success: boolean;
   error?: string;
+  /** Cadastro por senha criado, mas o usuário ainda precisa confirmar o e-mail. */
+  requiresEmailConfirmation?: boolean;
 }
 
 /** Traduz os erros mais comuns do Supabase Auth para mensagens acionáveis. */
@@ -49,6 +56,12 @@ const friendlyAuthError = (message: string): string => {
   if (m.includes('invalid format') || m.includes('unable to validate email')) {
     return 'E-mail inválido. Confira o endereço e tente novamente.';
   }
+  if (m.includes('provider is not enabled') || m.includes('unsupported provider')) {
+    return 'O login com Google ainda não está configurado neste ambiente. Avise o administrador.';
+  }
+  if (m.includes('email link is invalid or has expired') || m.includes('otp_expired')) {
+    return 'O link de confirmação expirou. Peça um novo link e tente novamente.';
+  }
   return message;
 };
 
@@ -61,6 +74,10 @@ interface AuthContextType {
   authError: string | null;
   register: (params: RegisterParams) => Promise<AuthResult>;
   login: (params: LoginParams) => Promise<AuthResult>;
+  /** Inicia o fluxo OAuth 2.0 com Google (Authorization Code + PKCE). */
+  loginWithGoogle: (redirectTo?: string) => Promise<AuthResult>;
+  /** Reenvia o e-mail de confirmação para cadastros por senha. */
+  resendConfirmation: (email: string) => Promise<AuthResult>;
   logout: () => Promise<AuthResult>;
   requestPasswordReset: (email: string) => Promise<AuthResult>;
   updatePassword: (password: string) => Promise<AuthResult>;
@@ -72,18 +89,53 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+/** Só aceita caminhos internos, evitando open redirect via ?next=//evil.com. */
+export const safeRedirectPath = (value: string | null | undefined, fallback = '/admin'): string => {
+  if (!value) return fallback;
+  if (!value.startsWith('/') || value.startsWith('//')) return fallback;
+  return value;
+};
+
+interface ProfileSummary {
+  full_name: string | null;
+  avatar_url: string | null;
+  provider: string;
+  email_verified: boolean;
+}
+
+const metadataString = (value: unknown): string | null =>
+  typeof value === 'string' && value.trim() ? value : null;
+
 const toAuthUser = (
   user: SupabaseUser,
   ownedTenantIds: string[] = [],
   isMaster = false,
-): AuthUser => ({
-  id: user.id,
-  email: user.email ?? '',
-  name: String(user.user_metadata.full_name ?? user.user_metadata.name ?? user.email ?? 'Cliente'),
-  createdAt: user.created_at,
-  ownedTenantIds,
-  isMaster,
-});
+  profile?: ProfileSummary | null,
+): AuthUser => {
+  const provider = profile?.provider
+    ?? metadataString(user.app_metadata?.provider)
+    ?? 'email';
+  const oauthVerified = provider !== 'email';
+  return {
+    id: user.id,
+    email: user.email ?? '',
+    name: String(
+      profile?.full_name
+        ?? user.user_metadata.full_name
+        ?? user.user_metadata.name
+        ?? user.email
+        ?? 'Cliente',
+    ),
+    createdAt: user.created_at,
+    ownedTenantIds,
+    isMaster,
+    emailVerified: profile?.email_verified ?? (!!user.email_confirmed_at || oauthVerified),
+    authProvider: provider,
+    avatarUrl: profile?.avatar_url
+      ?? metadataString(user.user_metadata.avatar_url)
+      ?? metadataString(user.user_metadata.picture),
+  };
+};
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<AuthUser | null>(null);
@@ -95,7 +147,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const loadOwnedTenants = useCallback(async (supabaseUser: SupabaseUser) => {
     setMembershipsLoading(true);
-    const [membershipResult, masterResult] = await Promise.all([
+    const [membershipResult, masterResult, profileResult] = await Promise.all([
       supabase
         .from('tenant_members')
         .select('tenant_id')
@@ -108,6 +160,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         .from('master_admins')
         .select('user_id')
         .eq('user_id', supabaseUser.id)
+        .maybeSingle(),
+      // profiles é opcional em projetos que ainda não aplicaram a migration;
+      // a ausência não deve impedir o login.
+      supabase
+        .from('profiles')
+        .select('full_name, avatar_url, provider, email_verified')
+        .eq('id', supabaseUser.id)
         .maybeSingle(),
     ]);
 
@@ -132,8 +191,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
     }
 
+    const profile = !profileResult.error ? profileResult.data : null;
+
     setUser((current) => current?.id === supabaseUser.id
-      ? toAuthUser(supabaseUser, tenantIds, isMaster)
+      ? toAuthUser(supabaseUser, tenantIds, isMaster, profile)
       : current);
     setAuthError(null);
     setMembershipsLoading(false);
@@ -152,7 +213,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     if (activeSessionUserId.current === session.user.id) {
       setUser((current) => current?.id === session.user.id
-        ? toAuthUser(session.user, current.ownedTenantIds, current.isMaster)
+        ? {
+            ...toAuthUser(session.user, current.ownedTenantIds, current.isMaster),
+            // Dados enriquecidos por profiles não devem ser perdidos em um
+            // refresh de token que só reemite os metadados do GoTrue.
+            name: current.name,
+            emailVerified: current.emailVerified,
+            authProvider: current.authProvider,
+            avatarUrl: current.avatarUrl,
+          }
         : current);
       setIsLoading(false);
       return;
@@ -199,35 +268,25 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       return { success: false, error: 'A senha precisa ter pelo menos 8 caracteres.' };
     }
 
-    // Cadastro sem confirmação de e-mail: não enviamos redirect de
-    // confirmação e esperamos receber a sessão já na resposta.
+    // Cadastro por senha exige confirmação real de e-mail (evita
+    // pré-account takeover por e-mail de terceiros). O link do GoTrue volta
+    // para /auth/callback, que resolve a sessão e segue para o destino.
     const normalizedEmail = email.trim().toLowerCase();
     const { data, error } = await supabase.auth.signUp({
       email: normalizedEmail,
       password,
       options: {
         data: { full_name: name.trim() },
+        emailRedirectTo: `${window.location.origin}/auth/callback`,
       },
     });
 
     if (error) return { success: false, error: friendlyAuthError(error.message) };
 
-    if (data.session) return { success: true };
+    // Com confirmações ligadas o signUp não devolve sessão.
+    if (!data.session) return { success: true, requiresEmailConfirmation: true };
 
-    // Garantia extra para projetos que ainda estejam com a confirmação
-    // ligada no GoTrue: se a conta já foi ativada no banco, o login direto
-    // funciona e o usuário entra sem passar por e-mail.
-    const { error: signInError } = await supabase.auth.signInWithPassword({
-      email: normalizedEmail,
-      password,
-    });
-
-    if (!signInError) return { success: true };
-
-    return {
-      success: false,
-      error: 'Conta criada, mas não foi possível ativá-la automaticamente. Tente entrar com o mesmo e-mail e senha.',
-    };
+    return { success: true };
   }, []);
 
   const login = useCallback(async ({ email, password }: LoginParams): Promise<AuthResult> => {
@@ -239,6 +298,33 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       email: email.trim().toLowerCase(),
       password,
     });
+    return error ? { success: false, error: friendlyAuthError(error.message) } : { success: true };
+  }, []);
+
+  const loginWithGoogle = useCallback(async (redirectTo = '/admin'): Promise<AuthResult> => {
+    // Guarda o destino pós-login; o callback só aceita caminhos internos.
+    sessionStorage.setItem('auth_next', safeRedirectPath(redirectTo));
+
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: {
+        redirectTo: `${window.location.origin}/auth/callback`,
+        queryParams: { prompt: 'select_account' },
+      },
+    });
+
+    return error ? { success: false, error: friendlyAuthError(error.message) } : { success: true };
+  }, []);
+
+  const resendConfirmation = useCallback(async (email: string): Promise<AuthResult> => {
+    if (!email.trim()) return { success: false, error: 'Informe seu e-mail.' };
+
+    const { error } = await supabase.auth.resend({
+      type: 'signup',
+      email: email.trim().toLowerCase(),
+      options: { emailRedirectTo: `${window.location.origin}/auth/callback` },
+    });
+
     return error ? { success: false, error: friendlyAuthError(error.message) } : { success: true };
   }, []);
 
@@ -290,6 +376,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     authError,
     register,
     login,
+    loginWithGoogle,
+    resendConfirmation,
     logout,
     requestPasswordReset,
     updatePassword,
@@ -297,8 +385,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     isOwnerOf,
     isMaster: user?.isMaster ?? false,
   }), [
-    user, isLoading, membershipsLoading, isPasswordRecovery, authError, register, login, logout,
-    requestPasswordReset, updatePassword, reloadOwnedTenants, isOwnerOf,
+    user, isLoading, membershipsLoading, isPasswordRecovery, authError, register, login,
+    loginWithGoogle, resendConfirmation, logout, requestPasswordReset, updatePassword,
+    reloadOwnedTenants, isOwnerOf,
   ]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

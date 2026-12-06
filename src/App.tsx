@@ -12,6 +12,7 @@ import AdminDashboard from "./pages/AdminDashboard";
 import DemoAdminDashboard from "./pages/DemoAdminDashboard";
 import PublicBooking from "./pages/PublicBooking";
 import LoginPage from "./pages/LoginPage";
+import AuthCallback from "./pages/AuthCallback";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 import PlansPage from "./pages/PlansPage";
@@ -34,6 +35,8 @@ const App = () => (
 
               {/* Autenticação */}
               <Route path="/login" element={<LoginPage />} />
+              {/* Retorno do OAuth (Google) e de links de confirmação/recuperação */}
+              <Route path="/auth/callback" element={<AuthCallback />} />
               <Route
                 path="/planos"
                 element={

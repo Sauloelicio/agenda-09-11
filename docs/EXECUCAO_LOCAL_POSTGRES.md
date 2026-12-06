@@ -133,12 +133,21 @@ Se a política de execução do PowerShell bloquear `.\dev.ps1`, use `dev.bat`
 
 Por padrão `db`, `all`, `restart-db` e `restart-all` usam o stack **mínimo**
 (Postgres + Auth + REST), economizando cerca de 5 GB de imagens. Para subir
-todos os serviços, inclusive o **Studio** na porta 54323:
+todos os serviços, inclusive o **Studio** (54323) e o **Mailpit** (54324):
 
 ```bash
 ./dev.sh db --full
 ./dev.sh all --full
 ```
+
+O Mailpit só sobe com `--full` e é obrigatório para testar a confirmação real
+de e-mail: cadastros por senha recebem um link que aparece em
+`http://127.0.0.1:54324` e retorna para `/auth/callback`.
+
+Para o login com Google no ambiente local, veja
+[Google OAuth local](../README.md#google-oauth-local-opcional): as credenciais
+ficam em `supabase/.env.local` e o provider precisa estar habilitado em
+`supabase/config.toml`.
 
 ```powershell
 .\dev.ps1 db -Full

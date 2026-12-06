@@ -162,6 +162,11 @@ Credenciais do seed local:
 - **Painel:** `/admin`
 - **Página pública:** `/agendar/demo-studio`
 
+O usuário do seed já nasce com o e-mail confirmado. Cadastros novos feitos
+pela tela de registro **exigem confirmação real de e-mail**: o link enviado
+pelo GoTrue aparece no Mailpit (`http://127.0.0.1:54324`) e leva para
+`/auth/callback`.
+
 ### 5. Aplicar as migrations no projeto hospedado
 
 ```bash
@@ -191,14 +196,39 @@ arquivo inteiro no SQL Editor de um projeto vazio.
 Depois, no Dashboard:
 
 - **Authentication → URL Configuration:** Site URL e Redirect URLs do domínio
-  onde o app está publicado (veja a seção de deploy abaixo)
-- **Authentication → Sign In / Providers → Email:** desligue **"Confirm email"**.
-  O cadastro não exige confirmação: a conta nasce ativa e o usuário entra
-  direto no sistema (`requiresEmailConfirmation` foi removido do app).
-- Alternativa sem painel: a migration
-  `20261112120000_auto_confirm_users.sql` cria um trigger em `auth.users`
-  que marca `email_confirmed_at` no INSERT, produzindo o mesmo efeito
-  (validado com GoTrue `mailer_autoconfirm=false`).
+  onde o app está publicado (veja a seção de deploy abaixo), incluindo
+  `<URL_DO_APP>/auth/callback`.
+- **Authentication → Sign In / Providers → Email:** mantenha **"Confirm email"**
+  **ligado**. A migration `20261206120100_require_email_confirmation.sql`
+  remove o trigger de autoconfirmação e garante que o cadastro por senha só
+  entra depois do clique no link.
+- **Authentication → Sign In / Providers → Google:** habilite o provedor e
+  informe Client ID/Secret. O redirect autorizado no Google Cloud é o callback
+  do Supabase (`https://<ref>.supabase.co/auth/v1/callback`), não a URL do app.
+
+#### Google OAuth local (opcional)
+
+O código já suporta Google OAuth (Authorization Code + PKCE) e a rota
+`/auth/callback`. Para testar localmente:
+
+1. Crie um OAuth Client ID **Web application** no Google Cloud.
+2. Cadastre os redirect URIs do Supabase local:
+   `http://127.0.0.1:54321/auth/v1/callback` e
+   `http://localhost:54321/auth/v1/callback`.
+3. Copie `supabase/.env.example` para `supabase/.env.local` e preencha
+   `SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID` e
+   `SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_SECRET`.
+4. Em `supabase/config.toml`, mude `enabled = false` para `true` em
+   `[auth.external.google]`.
+5. Reinicie: `supabase stop && supabase start`.
+
+Em modo de teste do Google Cloud, adicione os e-mails usados no E2E como
+*test users*. O client secret fica apenas em `supabase/.env.local` — nunca em
+variáveis `VITE_*` nem no `.env` versionado.
+
+A tabela `public.profiles` (migration `20261206120000_profiles.sql`) guarda
+nome, avatar, provider e `email_verified`. O RLS permite ler/editar apenas o
+próprio perfil, e o cliente só pode alterar `full_name` e `avatar_url`.
 
 #### Super admin (master)
 
