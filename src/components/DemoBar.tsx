@@ -47,14 +47,14 @@ export const DemoBar = () => {
   };
 
   return (
-    <div className="fixed bottom-3 right-3 sm:right-6 z-50 transition-all duration-200">
-      <div className="bg-card/95 backdrop-blur-md border border-border shadow-2xl rounded-2xl p-2.5 max-w-sm sm:max-w-md text-foreground">
+    <div className="fixed bottom-3 right-3 z-50 sm:right-6">
+      <div className="max-w-sm rounded-xl border border-border/70 bg-card/95 p-2.5 text-foreground shadow-lg backdrop-blur-md sm:max-w-md">
         <div className="flex items-center justify-between gap-3 px-1">
           <div className="flex items-center gap-1.5">
-            <span className="flex h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-            <span className="text-xs font-bold tracking-tight flex items-center gap-1">
-              <Zap className="h-3.5 w-3.5 text-amber-500 fill-amber-500" />
-              Demo — Explore os Nichos
+            <span className="flex h-2 w-2 rounded-full bg-emerald-500" aria-hidden="true" />
+            <span className="flex items-center gap-1 text-xs font-semibold tracking-tight">
+              <Zap className="h-3.5 w-3.5 fill-amber-500 text-amber-500" aria-hidden="true" />
+              Demo — explore os nichos
             </span>
           </div>
 
@@ -62,17 +62,20 @@ export const DemoBar = () => {
             <Button
               variant="ghost"
               size="sm"
-              className="h-6 w-6 p-0 text-muted-foreground hover:text-foreground"
+              className="h-7 w-7 p-0 text-muted-foreground hover:text-foreground"
               onClick={() => setIsExpanded(!isExpanded)}
+              aria-label={isExpanded ? 'Recolher demonstração' : 'Expandir demonstração'}
+              aria-expanded={isExpanded}
             >
               {isExpanded ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronUp className="h-3.5 w-3.5" />}
             </Button>
             <Button
               variant="ghost"
               size="sm"
-              className="h-6 w-6 p-0 text-muted-foreground hover:text-foreground"
+              className="h-7 w-7 p-0 text-muted-foreground hover:text-foreground"
               onClick={() => setIsDismissed(true)}
               title="Fechar"
+              aria-label="Fechar demonstração"
             >
               <X className="h-3.5 w-3.5" />
             </Button>
@@ -80,8 +83,8 @@ export const DemoBar = () => {
         </div>
 
         {isExpanded && (
-          <div className="pt-2 space-y-2 border-t border-border/50 mt-2">
-            <p className="text-[10px] text-muted-foreground leading-tight px-1">
+          <div className="mt-2 space-y-2 border-t border-border/50 pt-2">
+            <p className="px-1 text-[10px] leading-tight text-muted-foreground">
               Veja como clientes fazem o agendamento em cada tipo de negócio:
             </p>
 
@@ -112,7 +115,7 @@ export const DemoBar = () => {
                 className="h-8 text-[11px] px-2 font-medium"
                 onClick={() => goToTenant('iron-gym')}
               >
-                <Dumbbell className="h-3 w-3 mr-1 text-blue-500" />
+                <Dumbbell className="mr-1 h-3 w-3 text-blue-500" aria-hidden="true" />
                 Academia
               </Button>
             </div>
@@ -124,7 +127,7 @@ export const DemoBar = () => {
                 className="flex-1 h-7 text-[11px]"
                 onClick={() => navigate('/onboarding')}
               >
-                <PlusCircle className="h-3 w-3 mr-1 text-emerald-500" />
+                <PlusCircle className="mr-1 h-3 w-3 text-emerald-500" aria-hidden="true" />
                 Criar meu negócio
               </Button>
 
@@ -133,8 +136,9 @@ export const DemoBar = () => {
                 variant={location.pathname === '/' ? 'secondary' : 'ghost'}
                 className="h-7 px-2 text-[11px]"
                 onClick={() => navigate('/')}
+                aria-label="Ir para a página inicial"
               >
-                <Home className="h-3 w-3 text-muted-foreground" />
+                <Home className="h-3 w-3 text-muted-foreground" aria-hidden="true" />
               </Button>
             </div>
           </div>

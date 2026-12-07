@@ -17,7 +17,7 @@ export const TimeSelector = () => {
   return (
     <div className="space-y-3">
       <Label className="text-foreground flex items-center gap-2 text-sm">
-        <Clock className="h-4 w-4 text-primary" />
+        <Clock className="h-4 w-4 text-primary-ink" aria-hidden="true" />
         Horários Disponíveis
         {scheduleData.selectedDate && (
           <span className="text-xs text-muted-foreground">

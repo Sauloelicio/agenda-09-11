@@ -333,13 +333,13 @@ const MasterDashboard: React.FC = () => {
         <div className="container mx-auto max-w-7xl px-4 h-16 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <div className="h-9 w-9 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center">
-              <Crown className="h-5 w-5 text-primary" />
+              <Crown className="h-5 w-5 text-primary-ink" aria-hidden="true" />
             </div>
             <div>
               <div className="flex items-center gap-2">
                 <h1 className="text-sm font-bold leading-tight">Painel Master</h1>
-                <Badge className="bg-primary/10 text-primary border-primary/20 text-[10px] gap-1">
-                  <ShieldCheck className="h-3 w-3" />
+                <Badge className="gap-1 border-primary/20 bg-primary/10 text-[10px] text-primary-ink">
+                  <ShieldCheck className="h-3 w-3" aria-hidden="true" />
                   Super Admin
                 </Badge>
               </div>
@@ -458,9 +458,14 @@ const MasterDashboard: React.FC = () => {
             <div className="relative max-w-sm">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
+                type="search"
+                name="search-accounts"
+                aria-label="Buscar contas por nome, slug ou e-mail do dono"
+                autoComplete="off"
+                spellCheck={false}
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
-                placeholder="Buscar por conta, slug ou e-mail do dono..."
+                placeholder="Buscar por conta, slug ou e-mail do dono…"
                 className="pl-9"
               />
             </div>
@@ -574,8 +579,13 @@ const MasterDashboard: React.FC = () => {
                                 Painel
                               </Button>
                               <Button size="icon" variant="ghost" className="h-8 w-8" asChild title="Abrir página pública">
-                                <a href={`/${account.slug}`} target="_blank" rel="noreferrer">
-                                  <ExternalLink className="h-4 w-4" />
+                                <a
+                                  href={`/${account.slug}`}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  aria-label={`Abrir a página pública de ${account.name} em nova aba`}
+                                >
+                                  <ExternalLink className="h-4 w-4" aria-hidden="true" />
                                 </a>
                               </Button>
                               <Button
@@ -583,16 +593,18 @@ const MasterDashboard: React.FC = () => {
                                 variant="ghost"
                                 className="h-8 w-8"
                                 title="Transferir propriedade"
+                                aria-label={`Transferir a propriedade de ${account.name}`}
                                 onClick={() => void transferOwner(account)}
                                 disabled={busyId === account.tenant_id}
                               >
-                                <UserCog className="h-4 w-4" />
+                                <UserCog className="h-4 w-4" aria-hidden="true" />
                               </Button>
                               <Button
                                 size="icon"
                                 variant="ghost"
                                 className="h-8 w-8 text-destructive hover:text-destructive"
                                 title="Excluir conta e todos os dados"
+                                aria-label={`Excluir a conta ${account.name} e todos os dados`}
                                 onClick={() => void deleteTenant(account)}
                                 disabled={busyId === account.tenant_id}
                               >
@@ -613,9 +625,14 @@ const MasterDashboard: React.FC = () => {
             <div className="relative max-w-sm">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
+                type="search"
+                name="search-users"
+                aria-label="Buscar usuários por nome ou e-mail"
+                autoComplete="off"
+                spellCheck={false}
                 value={userSearch}
                 onChange={(event) => setUserSearch(event.target.value)}
-                placeholder="Buscar por nome ou e-mail..."
+                placeholder="Buscar por nome ou e-mail…"
                 className="pl-9"
               />
             </div>
@@ -654,7 +671,7 @@ const MasterDashboard: React.FC = () => {
                             <div className="font-semibold leading-tight flex items-center gap-2">
                               {row.full_name || row.email}
                               {row.is_master && (
-                                <Badge className="bg-primary/10 text-primary border-primary/20 text-[10px] gap-1">
+                                <Badge className="gap-1 border-primary/20 bg-primary/10 text-[10px] text-primary-ink">
                                   <Crown className="h-3 w-3" /> master
                                 </Badge>
                               )}

@@ -1,6 +1,6 @@
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { ArrowLeft, CheckCircle2, Clock3, LockKeyhole, MessageSquare, Phone, UserRound } from 'lucide-react';
+import { ArrowLeft, Clock3, LockKeyhole, MessageSquare, UserRound } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -58,8 +58,8 @@ export function ConfirmStep({
         Alterar data ou horário
       </button>
 
-      <p className="mt-3 text-[10px] font-bold uppercase tracking-[0.16em] text-primary">Passo 3</p>
-      <h2 id="booking-step-title" tabIndex={-1} className="mt-0.5 text-lg font-bold text-foreground outline-none">
+      <p className="mt-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-primary-ink">Passo 3</p>
+      <h2 id="booking-step-title" tabIndex={-1} className="mt-1 text-lg font-semibold text-foreground outline-none">
         Confirme seu agendamento
       </h2>
       <p className="mt-1 text-xs text-muted-foreground">
@@ -98,9 +98,9 @@ export function ConfirmStep({
             {isDayMode ? ' · dia inteiro' : ` às ${selectedTime}`}
           </dd>
         </div>
-        <div className="flex items-center justify-between gap-3 bg-primary/5 px-3.5 py-3">
-          <dt className="font-bold text-foreground">Preço do serviço</dt>
-          <dd className="text-base font-bold text-primary">{formatBRL(service.price * 100)}</dd>
+        <div className="flex items-center justify-between gap-3 px-3.5 py-3">
+          <dt className="font-semibold text-foreground">Preço do serviço</dt>
+          <dd className="text-base font-semibold text-primary-ink">{formatBRL(service.price * 100)}</dd>
         </div>
       </dl>
 
@@ -161,23 +161,24 @@ export function ConfirmStep({
 
       <Button
         type="button"
-        className="mt-5 h-12 w-full gap-2 text-sm font-bold shadow-sm"
+        className="mt-5 h-11 w-full gap-2 text-sm font-semibold"
         disabled={submitting || !canBook}
         onClick={onConfirm}
       >
         {submitting ? (
-          <span className="h-4 w-4 animate-spin rounded-full border-2 border-primary-foreground border-t-transparent" />
+          <span
+            className="h-4 w-4 animate-spin rounded-full border-2 border-primary-foreground/40 border-t-primary-foreground"
+            aria-hidden="true"
+          />
         ) : (
-          <MessageSquare className="h-4 w-4" />
+          <MessageSquare className="h-4 w-4" aria-hidden="true" />
         )}
-        {submitting ? 'Confirmando agendamento...' : 'Confirmar agendamento'}
+        <span aria-live="polite">{submitting ? 'Confirmando agendamento…' : 'Confirmar agendamento'}</span>
       </Button>
 
       <p className="mt-3 flex items-center justify-center gap-1.5 text-center text-[11px] text-muted-foreground">
-        <LockKeyhole className="h-3.5 w-3.5" />
+        <LockKeyhole className="h-3.5 w-3.5" aria-hidden="true" />
         Sem login, e-mail ou senha.
-        <Phone className="ml-1 h-3.5 w-3.5" />
-        <CheckCircle2 className="h-3.5 w-3.5" />
       </p>
     </div>
   );

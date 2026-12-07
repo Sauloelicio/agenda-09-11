@@ -51,6 +51,8 @@ export const TenantLogoField = ({
             <img
               src={previewUrl}
               alt="Prévia da logo"
+              width={112}
+              height={112}
               className="h-full w-full object-contain p-1 sm:p-1.5"
               decoding="async"
             />
@@ -101,6 +103,7 @@ export const TenantLogoField = ({
         ref={inputRef}
         type="file"
         accept={TENANT_LOGO_ACCEPT}
+        aria-label="Enviar logo do estabelecimento"
         className="sr-only"
         disabled={disabled || busy}
         onChange={handleFileChange}

@@ -77,7 +77,7 @@ Te esperamos no horário marcado! 💛🤍`;
       const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodedMessage}`;
       
       toast({
-        title: "Redirecionando...",
+        title: "Redirecionando…",
         description: "Abrindo WhatsApp para confirmar seu agendamento.",
       });
 
@@ -135,11 +135,11 @@ Te esperamos no horário marcado! 💛🤍`;
       <Button 
         onClick={handleSchedule}
         disabled={!isFormValid || isRedirecting}
-        className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold py-3 text-base shadow-lg transition-all duration-200 hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed"
+        className="w-full bg-primary py-3 text-base font-semibold text-primary-foreground transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
         size="lg"
       >
         <MessageSquare className="h-5 w-5 mr-2" />
-        {isRedirecting ? "Redirecionando..." : "Agendar via WhatsApp"}
+        {isRedirecting ? "Redirecionando…" : "Agendar via WhatsApp"}
       </Button>
 
       <Button 

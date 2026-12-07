@@ -153,35 +153,37 @@ export const AgendaDay = ({
   return (
     <section className="min-w-0">
       <div>
-        <div className="flex items-start justify-between gap-3">
+        <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
-            <p className="text-[9px] font-semibold uppercase tracking-[0.2em] text-admin-muted">
-              {selectedDate === format(new Date(), 'yyyy-MM-dd') ? 'Hoje' : format(date, "EEEE", { locale: ptBR })}
+            <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-admin-muted">
+              {selectedDate === format(new Date(), 'yyyy-MM-dd') ? 'Hoje' : format(date, 'EEEE', { locale: ptBR })}
             </p>
-            <h2 className="mt-0.5 font-serif text-xl leading-tight text-admin-text sm:text-2xl">
+            <h2 className="mt-1 font-display text-xl font-semibold leading-tight text-admin-text sm:text-2xl">
               Agenda do dia
             </h2>
-            <p className="mt-0.5 truncate text-[10px] text-admin-muted capitalize">
+            <p className="mt-1 truncate text-[11px] capitalize text-admin-muted">
               {format(date, "EEEE, d 'de' MMMM", { locale: ptBR })} · {dayAppointments.length}{' '}
               {dayAppointments.length === 1 ? 'agendamento' : 'agendamentos'}
             </p>
           </div>
-          <button
-            type="button"
-            aria-expanded={showFilters}
-            onClick={() => setShowFilters((open) => !open)}
-            className="inline-flex shrink-0 items-center gap-1 rounded-md border border-admin-line/15 bg-admin-soft/40 px-2 py-1.5 text-[9px] font-semibold text-admin-muted transition-colors hover:border-admin-accent/40 hover:text-admin-text"
-          >
-            <Settings2 className="h-2.5 w-2.5" aria-hidden="true" />
-            Filtrar
-          </button>
-          <button
-            type="button"
-            onClick={() => onSelectDate(format(new Date(), 'yyyy-MM-dd'))}
-            className="shrink-0 rounded-md border border-admin-line/15 bg-admin-soft/40 px-2 py-1.5 text-[9px] font-semibold text-admin-muted transition-colors hover:border-admin-accent/40 hover:text-admin-text"
-          >
-            Hoje
-          </button>
+          <div className="flex shrink-0 items-center gap-1">
+            <button
+              type="button"
+              aria-expanded={showFilters}
+              onClick={() => setShowFilters((open) => !open)}
+              className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-[11px] font-medium text-admin-muted transition-colors hover:bg-admin-soft/70 hover:text-admin-text"
+            >
+              <Settings2 className="h-3.5 w-3.5" aria-hidden="true" />
+              Filtrar
+            </button>
+            <button
+              type="button"
+              onClick={() => onSelectDate(format(new Date(), 'yyyy-MM-dd'))}
+              className="rounded-lg px-2.5 py-2 text-[11px] font-medium text-admin-muted transition-colors hover:bg-admin-soft/70 hover:text-admin-text"
+            >
+              Hoje
+            </button>
+          </div>
         </div>
 
         <div className="mt-3">
@@ -199,16 +201,16 @@ export const AgendaDay = ({
                 aria-pressed={active}
                 onClick={() => onSelectDate(value)}
                 className={cn(
-                  'flex min-h-[64px] w-[68px] shrink-0 flex-col items-center justify-center rounded-xl border text-center transition-colors',
+                  'flex min-h-[62px] w-[66px] shrink-0 flex-col items-center justify-center rounded-xl border text-center transition-colors',
                   active
-                    ? 'border-admin-accent bg-admin-accent/15 text-admin-accent'
-                    : 'border-admin-line/15 bg-admin-soft/40 text-admin-muted hover:border-admin-accent/50'
+                    ? 'border-admin-line/15 bg-admin-panel text-admin-text shadow-sm ring-1 ring-admin-accent/30'
+                    : 'border-transparent bg-admin-soft/50 text-admin-muted hover:bg-admin-soft'
                 )}
               >
-                <span className="text-[10px] font-bold uppercase tracking-wide">
+                <span className="text-[10px] font-semibold uppercase tracking-wide">
                   {format(day, 'EEE', { locale: ptBR }).replace('.', '').slice(0, 3)}
                 </span>
-                <span className="font-display text-lg font-bold leading-tight">{format(day, 'dd')}</span>
+                <span className="font-display text-lg font-semibold leading-tight">{format(day, 'dd')}</span>
                 <span className="text-[10px] uppercase">
                   {format(day, 'MMM', { locale: ptBR }).replace('.', '').slice(0, 3)}
                   {isToday(day) ? ' · hoje' : ''}
@@ -270,10 +272,10 @@ export const AgendaDay = ({
               aria-pressed={statusFilter === filter.value}
               onClick={() => setStatusFilter(filter.value)}
               className={cn(
-                'shrink-0 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors',
+                'shrink-0 rounded-full border px-3 py-1.5 text-[11px] font-medium transition-colors',
                 statusFilter === filter.value
-                  ? 'border-admin-accent bg-admin-accent/15 text-admin-accent'
-                  : 'border-admin-line/15 bg-admin-soft/40 text-admin-muted hover:border-admin-accent/40'
+                  ? 'border-transparent bg-admin-accent/12 text-admin-accent'
+                  : 'border-transparent bg-admin-soft/50 text-admin-muted hover:text-admin-text'
               )}
             >
               {filter.label}

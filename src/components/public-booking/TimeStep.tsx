@@ -8,7 +8,6 @@ import {
   Check,
   Clock3,
   RefreshCw,
-  UserRound,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Calendar } from '@/components/ui/calendar';
@@ -88,8 +87,8 @@ export function TimeStep({
         Trocar serviço
       </button>
 
-      <p className="mt-3 text-[10px] font-bold uppercase tracking-[0.16em] text-primary">Passo 2</p>
-      <h2 id="booking-step-title" tabIndex={-1} className="mt-0.5 text-lg font-bold text-foreground outline-none">
+      <p className="mt-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-primary-ink">Passo 2</p>
+      <h2 id="booking-step-title" tabIndex={-1} className="mt-1 text-lg font-semibold text-foreground outline-none">
         Escolha data e horário
       </h2>
       <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted-foreground">
@@ -129,7 +128,7 @@ export function TimeStep({
             type="button"
             onClick={onToggleCalendar}
             aria-expanded={showCalendar}
-            className="text-[11px] font-semibold text-primary underline-offset-2 hover:underline"
+            className="text-[11px] font-semibold text-primary-ink underline-offset-2 hover:underline"
           >
             {showCalendar ? 'Ver próximos dias' : 'Outra data'}
           </button>
@@ -148,8 +147,8 @@ export function TimeStep({
                   className={cn(
                     'min-w-[58px] flex-1 rounded-lg border px-2 py-2 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                     isSelected
-                      ? 'border-primary bg-primary text-primary-foreground shadow-sm'
-                      : 'border-border bg-card hover:border-primary/50',
+                      ? 'border-primary bg-primary text-primary-foreground'
+                      : 'border-border/70 bg-card hover:border-border hover:bg-muted/40',
                   )}
                 >
                   <span
@@ -211,9 +210,9 @@ export function TimeStep({
             </Button>
           </div>
         ) : availabilityLoading ? (
-          <div className="mt-2 rounded-xl border border-dashed border-border p-5 text-center text-xs text-muted-foreground">
-            <span className="mr-2 inline-block h-3 w-3 animate-spin rounded-full border-2 border-primary border-t-transparent align-[-2px]" />
-            Consultando disponibilidade...
+          <div className="mt-2 rounded-xl border border-dashed border-border/70 p-5 text-center text-xs text-muted-foreground">
+            <span className="mr-2 inline-block h-3 w-3 animate-spin rounded-full border-2 border-primary/30 border-t-primary align-[-2px]" />
+            Consultando disponibilidade…
           </div>
         ) : isDayMode ? (
           <div className="mt-2 rounded-xl border border-primary/20 bg-primary/5 p-4 text-center text-xs text-muted-foreground">
@@ -223,7 +222,7 @@ export function TimeStep({
               'Não foi possível consultar as vagas deste dia.'
             ) : dayRemaining > 0 ? (
               <>
-                <span className="block font-bold text-primary">
+                <span className="block font-bold text-primary-ink">
                   {dayRemaining} {dayRemaining === 1 ? 'vaga disponível' : 'vagas disponíveis'}
                 </span>
                 <span className="mt-1 block text-[11px]">Dia inteiro · sem horário fixo</span>
@@ -251,7 +250,7 @@ export function TimeStep({
                   aria-pressed={isSelected}
                   className={cn(
                     'h-11 min-w-0 flex-col gap-0 text-xs',
-                    isSelected && 'font-bold shadow-sm',
+                    isSelected && 'font-semibold',
                   )}
                 >
                   <span className="flex items-center gap-1">
@@ -272,7 +271,7 @@ export function TimeStep({
 
       <Button
         type="button"
-        className="mt-5 h-12 w-full gap-2 text-sm font-bold shadow-sm"
+        className="mt-5 h-11 w-full gap-2 text-sm font-semibold"
         disabled={!canContinue}
         onClick={onContinue}
       >
@@ -282,12 +281,14 @@ export function TimeStep({
 
       {selectedDate && (
         <p className="mt-3 flex items-center justify-center gap-1.5 text-center text-[11px] text-muted-foreground">
-          <UserRound className="h-3.5 w-3.5" />
-          {service.name}
-          {selectedProId ? ' · profissional selecionado' : ' · qualquer profissional disponível'}
-          <CalendarDays className="ml-1 h-3.5 w-3.5" />
-          {format(selectedDate, 'dd/MM/yyyy')}
-          {!isDayMode && selectedTime ? ` às ${selectedTime}` : ''}
+          <CalendarDays className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          <span className="truncate">
+            {service.name}
+            {selectedProId ? ' · profissional selecionado' : ' · qualquer profissional'}
+            {' · '}
+            {format(selectedDate, 'dd/MM/yyyy')}
+            {!isDayMode && selectedTime ? ` às ${selectedTime}` : ''}
+          </span>
         </p>
       )}
     </div>

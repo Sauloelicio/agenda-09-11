@@ -12,11 +12,11 @@ import { BusinessHours } from './BusinessHours';
 
 export const SchedulingForm = () => {
   return (
-    <Card className="bg-card backdrop-blur-sm border-border shadow-xl">
-      <CardHeader className="text-center pb-4">
-        <CardTitle className="text-xl text-foreground flex items-center justify-center gap-2">
-          <Calendar className="h-5 w-5 text-primary" />
-          Agende seu Horário
+    <Card className="border-border/70 bg-card shadow-sm">
+      <CardHeader className="pb-4 text-center">
+        <CardTitle className="flex items-center justify-center gap-2 font-display text-xl font-semibold text-foreground">
+          <Calendar className="h-5 w-5 text-primary-ink" aria-hidden="true" />
+          Agende seu horário
         </CardTitle>
         <p className="text-muted-foreground text-sm">
           Preencha os dados para agendar seu atendimento

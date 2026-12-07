@@ -86,7 +86,7 @@ export const BillingBanner: React.FC<BillingBannerProps> = ({ tenant, demoMode =
         }`}
       >
         <div className="flex items-start gap-2.5">
-          <Clock3 className={`mt-0.5 h-5 w-5 shrink-0 ${urgent ? 'text-amber-600' : 'text-primary'}`} />
+          <Clock3 className={`mt-0.5 h-5 w-5 shrink-0 ${urgent ? 'text-amber-600' : 'text-primary-ink'}`} />
           <div>
             <p className="text-sm font-bold text-foreground">
               {daysRemaining > 1

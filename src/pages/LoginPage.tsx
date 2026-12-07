@@ -233,30 +233,30 @@ export const LoginPage: React.FC<LoginPageProps> = ({ redirectTo }) => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background via-muted/20 to-background flex flex-col justify-center py-10 px-4">
-      <div className="max-w-md w-full mx-auto">
+    <div className="flex min-h-screen flex-col justify-center bg-muted/25 px-4 py-10">
+      <main className="mx-auto w-full max-w-md">
         {/* Back */}
-        <div className="flex items-center justify-between mb-6">
-          <Button variant="ghost" size="sm" asChild className="text-muted-foreground hover:text-foreground">
+        <div className="mb-6 flex items-center justify-between">
+          <Button variant="ghost" size="sm" asChild className="h-9 text-muted-foreground hover:text-foreground">
             <Link to="/">
-              <ArrowLeft className="h-4 w-4 mr-1.5" />
-              Página Inicial
+              <ArrowLeft className="mr-1.5 h-4 w-4" />
+              Página inicial
             </Link>
           </Button>
 
-          <Badge variant="outline" className="px-3 py-1 font-semibold text-xs border-primary/30 text-primary flex items-center gap-1">
-            <ShieldCheck className="h-3.5 w-3.5" />
-            Área Segura
+          <Badge variant="outline" className="flex items-center gap-1 border-border px-2.5 py-1 text-[11px] font-medium text-muted-foreground">
+            <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+            Área segura
           </Badge>
         </div>
 
         {/* Logo */}
-        <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-primary/10 border border-primary/20 mb-3">
-            <img src="/logo.png" alt="agendaresolvida" className="h-7 w-7 object-contain" />
+        <div className="mb-8 text-center">
+          <div className="mb-3 inline-flex h-12 w-12 items-center justify-center rounded-xl border border-border bg-card">
+            <img src="/logo.png" alt="" width={28} height={28} className="h-7 w-7 object-contain" />
           </div>
-          <h1 className="text-2xl font-bold tracking-tight">agendaresolvida</h1>
-          <p className="text-muted-foreground text-sm mt-1">
+          <h1 className="font-display text-2xl font-semibold tracking-tight">agendaresolvida</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
             {mode === 'login'
               ? 'Entre na sua conta para gerenciar sua agenda'
               : mode === 'register' ? 'Crie sua conta e comece a usar em minutos'
@@ -265,13 +265,13 @@ export const LoginPage: React.FC<LoginPageProps> = ({ redirectTo }) => {
           </p>
         </div>
 
-        <Card className="shadow-2xl border-border/80">
-          <CardHeader className="text-center pb-2">
-            <CardTitle className="text-xl">
-              {mode === 'login' ? 'Entrar na Conta'
-                : mode === 'register' ? 'Criar Conta Grátis'
-                  : mode === 'recovery' ? 'Recuperar Senha' : 'Definir Nova Senha'}
-            </CardTitle>
+        <Card className="border-border/70 shadow-sm">
+          <CardHeader className="pb-2 text-center">
+            <h2 className="font-display text-xl font-semibold tracking-tight">
+              {mode === 'login' ? 'Entrar na conta'
+                : mode === 'register' ? 'Criar conta grátis'
+                  : mode === 'recovery' ? 'Recuperar senha' : 'Definir nova senha'}
+            </h2>
             <CardDescription>
               {mode === 'login'
                 ? 'Acesse seu painel de administração'
@@ -282,6 +282,26 @@ export const LoginPage: React.FC<LoginPageProps> = ({ redirectTo }) => {
           </CardHeader>
 
           <CardContent className="pt-4">
+            {(mode === 'login' || mode === 'register') && (
+              <div className="mb-4 space-y-4">
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="h-11 w-full gap-2 text-sm font-medium"
+                  onClick={handleGoogleLogin}
+                  disabled={googleLoading || isLoading}
+                >
+                  <GoogleIcon className="h-4 w-4" />
+                  {googleLoading ? 'Conectando ao Google…' : 'Continuar com Google'}
+                </Button>
+                <div className="flex items-center gap-3">
+                  <span className="h-px flex-1 bg-border" aria-hidden="true" />
+                  <span className="text-[11px] uppercase tracking-wide text-muted-foreground">ou com e-mail</span>
+                  <span className="h-px flex-1 bg-border" aria-hidden="true" />
+                </div>
+              </div>
+            )}
+
             <form onSubmit={handleSubmit} className="space-y-4">
               {/* Name (register only) */}
               {mode === 'register' && (
@@ -296,8 +316,8 @@ export const LoginPage: React.FC<LoginPageProps> = ({ redirectTo }) => {
                       className="pl-9"
                       value={name}
                       onChange={(e) => setName(e.target.value)}
+                      autoComplete="name"
                       required
-                      autoFocus
                     />
                   </div>
                 </div>
@@ -315,8 +335,8 @@ export const LoginPage: React.FC<LoginPageProps> = ({ redirectTo }) => {
                     className="pl-9"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
+                    autoComplete="email"
                     required
-                    autoFocus={mode === 'login'}
                   />
                 </div>
               </div>
@@ -334,16 +354,18 @@ export const LoginPage: React.FC<LoginPageProps> = ({ redirectTo }) => {
                     className="pl-9 pr-9"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
+                    autoComplete={mode === 'register' || mode === 'update-password' ? 'new-password' : 'current-password'}
                     required
                     minLength={8}
                   />
                   <button
                     type="button"
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                    className="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                     onClick={() => setShowPassword(!showPassword)}
-                    tabIndex={-1}
+                    aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
+                    aria-pressed={showPassword}
                   >
-                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    {showPassword ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
                   </button>
                 </div>
               </div>
@@ -362,19 +384,20 @@ export const LoginPage: React.FC<LoginPageProps> = ({ redirectTo }) => {
                       className="pl-9"
                       value={confirmPassword}
                       onChange={(e) => setConfirmPassword(e.target.value)}
+                      autoComplete="new-password"
                       required
                     />
                   </div>
                 </div>
               )}
 
-              <Button type="submit" className="w-full h-11 font-semibold text-sm" disabled={isLoading || (mode === 'recovery' && recoverySent)}>
+              <Button type="submit" className="h-11 w-full text-sm font-semibold" disabled={isLoading || (mode === 'recovery' && recoverySent)}>
                 {isLoading
-                  ? 'Aguarde...'
-                  : mode === 'login' ? 'Entrar no Painel'
-                    : mode === 'register' ? 'Criar Minha Conta Grátis'
+                  ? 'Aguarde…'
+                  : mode === 'login' ? 'Entrar no painel'
+                    : mode === 'register' ? 'Criar minha conta grátis'
                       : mode === 'recovery' ? recoverySent ? 'E-mail enviado' : 'Enviar link de recuperação'
-                        : 'Salvar Nova Senha'}
+                        : 'Salvar nova senha'}
               </Button>
             </form>
 
@@ -383,7 +406,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ redirectTo }) => {
               <div className="mt-3 text-center">
                 <button
                   type="button"
-                  className="text-xs text-primary hover:underline"
+                  className="text-xs text-primary-ink hover:underline"
                   onClick={() => { setMode('recovery'); setRecoverySent(false); }}
                 >
                   Esqueci minha senha
@@ -397,7 +420,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ redirectTo }) => {
                   Não tem conta?{' '}
                   <button
                     type="button"
-                    className="text-primary font-semibold hover:underline"
+                    className="text-primary-ink font-semibold hover:underline"
                     onClick={() => setMode('register')}
                   >
                     Criar conta grátis
@@ -408,7 +431,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ redirectTo }) => {
                   Já tem conta?{' '}
                   <button
                     type="button"
-                    className="text-primary font-semibold hover:underline"
+                    className="text-primary-ink font-semibold hover:underline"
                     onClick={() => setMode('login')}
                   >
                     Fazer login
@@ -417,7 +440,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ redirectTo }) => {
               ) : (
                 <button
                   type="button"
-                  className="text-primary font-semibold hover:underline"
+                  className="text-primary-ink font-semibold hover:underline"
                   onClick={() => setMode('login')}
                 >
                   Voltar para entrar
@@ -426,9 +449,9 @@ export const LoginPage: React.FC<LoginPageProps> = ({ redirectTo }) => {
             </div>
 
             {/* Security notice */}
-            <div className="mt-4 flex items-start gap-2 rounded-lg bg-muted/50 p-3">
-              <ShieldCheck className="h-4 w-4 text-emerald-500 mt-0.5 shrink-0" />
-              <p className="text-[11px] text-muted-foreground leading-relaxed">
+            <div className="mt-4 flex items-start gap-2 rounded-xl border border-border/60 bg-muted/30 p-3">
+              <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+              <p className="text-[11px] leading-relaxed text-muted-foreground">
                 Sua conta é <strong>privada e segura</strong>. Apenas você tem acesso ao seu painel,
                 agendamentos e faturamento. Nenhum dado seu é exibido para clientes.
               </p>
@@ -439,7 +462,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ redirectTo }) => {
               <div className="mt-3 text-center">
                 <Link
                   to="/onboarding"
-                  className="text-xs text-muted-foreground hover:text-primary flex items-center justify-center gap-1"
+                  className="flex items-center justify-center gap-1 text-xs text-muted-foreground hover:text-primary-ink"
                 >
                   <Sparkles className="h-3 w-3" />
                   Cadastrar um novo estabelecimento
@@ -448,7 +471,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ redirectTo }) => {
             )}
           </CardContent>
         </Card>
-      </div>
+      </main>
     </div>
   );
 };

@@ -40,13 +40,13 @@ import { ProductPreview } from '@/components/landing/ProductPreview';
 import { Reveal } from '@/components/landing/Reveal';
 
 const ctaPrimary =
-  'group inline-flex items-center justify-center gap-2.5 rounded-[10px] bg-lp-champagne px-6 py-3.5 text-sm font-semibold text-lp-charcoal transition-all duration-300 hover:bg-[#ddc397] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lp-champagne focus-visible:ring-offset-2 focus-visible:ring-offset-lp-charcoal';
+  'group inline-flex items-center justify-center gap-2.5 rounded-[10px] bg-lp-champagne px-6 py-3.5 text-sm font-semibold text-lp-charcoal transition-colors duration-300 hover:bg-[#ddc397] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lp-champagne focus-visible:ring-offset-2 focus-visible:ring-offset-lp-charcoal';
 
 const ctaOnDark =
   'inline-flex items-center justify-center gap-2.5 rounded-[10px] border border-lp-offwhite/20 px-6 py-3.5 text-sm font-semibold text-lp-offwhite transition-colors duration-300 hover:border-lp-champagne/60 hover:text-lp-champagne focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lp-champagne focus-visible:ring-offset-2 focus-visible:ring-offset-lp-charcoal';
 
 const ctaDark =
-  'group inline-flex items-center justify-center gap-2.5 rounded-[10px] bg-lp-charcoal px-6 py-3.5 text-sm font-semibold text-lp-offwhite transition-all duration-300 hover:bg-lp-graphite focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lp-charcoal focus-visible:ring-offset-2 focus-visible:ring-offset-lp-offwhite';
+  'group inline-flex items-center justify-center gap-2.5 rounded-[10px] bg-lp-charcoal px-6 py-3.5 text-sm font-semibold text-lp-offwhite transition-colors duration-300 hover:bg-lp-graphite focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lp-charcoal focus-visible:ring-offset-2 focus-visible:ring-offset-lp-offwhite';
 
 const ctaOutline =
   'inline-flex items-center justify-center gap-2.5 rounded-[10px] border border-lp-charcoal/15 px-6 py-3.5 text-sm font-semibold text-lp-charcoal transition-colors duration-300 hover:border-lp-charcoal/40 hover:bg-lp-charcoal/[0.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lp-charcoal focus-visible:ring-offset-2 focus-visible:ring-offset-lp-offwhite';
@@ -69,14 +69,10 @@ const SectionLabel = ({
 }) => (
   <p
     className={cn(
-      'flex items-center gap-2.5 text-[10px] font-semibold uppercase tracking-[0.24em]',
+      'text-[10px] font-semibold uppercase tracking-[0.22em]',
       tone === 'onDark' ? 'text-lp-champagne' : 'text-lp-champagne-ink',
     )}
   >
-    <span
-      aria-hidden="true"
-      className={cn('h-px w-7', tone === 'onDark' ? 'bg-lp-champagne/60' : 'bg-lp-champagne-ink/60')}
-    />
     {children}
   </p>
 );
@@ -235,13 +231,8 @@ export const LandingPage = () => {
         {/* Hero */}
         <section
           id="inicio"
-          className="lp-grain relative overflow-hidden bg-lp-charcoal pb-14 pt-8 sm:pb-24 sm:pt-16 lg:pb-28 lg:pt-20"
+          className="relative overflow-hidden bg-lp-charcoal pb-14 pt-8 sm:pb-24 sm:pt-16 lg:pb-28 lg:pt-20"
         >
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -right-48 -top-48 h-[34rem] w-[34rem] rounded-full bg-lp-champagne/[0.055] blur-3xl"
-          />
-
           <div className="relative z-10 mx-auto grid max-w-[1240px] gap-8 px-5 sm:gap-12 sm:px-8 lg:grid-cols-[1.06fr_0.94fr] lg:items-center lg:gap-12">
             <div className="min-w-0">
               <SectionLabel tone="onDark">Agendamento online para negócios de serviço</SectionLabel>
@@ -288,32 +279,28 @@ export const LandingPage = () => {
               </p>
             </div>
 
-            <div className="lp-hero-in-late relative mx-auto w-full min-w-0 max-w-[470px] lg:max-w-none">
-              <div
-                aria-hidden="true"
-                className="absolute -inset-2.5 rounded-[22px] border border-lp-champagne/15 sm:-inset-3.5"
-              />
-              <span className="absolute -top-3 left-4 z-20 inline-flex items-center gap-1.5 rounded-full border border-lp-champagne/40 bg-lp-charcoal px-3 py-1 text-[9px] font-semibold uppercase tracking-[0.16em] text-lp-champagne shadow-lg sm:left-6">
-                <span className="h-1.5 w-1.5 rounded-full bg-lp-champagne" aria-hidden="true" />
-                Demonstração interativa
-              </span>
-
-              <div className="relative">
-                <BookingDemo />
-              </div>
-
-              <div className="mt-4 flex flex-col gap-2 text-[11px] text-lp-offwhite/60 sm:flex-row sm:items-center sm:justify-between">
-                <span>Página pública · Barbearia Vintage Club</span>
+            <div className="lp-hero-in-late mx-auto w-full min-w-0 max-w-[470px] lg:max-w-none">
+              <div className="mb-3 flex items-center justify-between gap-3">
+                <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-lp-offwhite/50">
+                  <span className="h-1.5 w-1.5 rounded-full bg-lp-champagne" aria-hidden="true" />
+                  Demonstração interativa
+                </span>
                 <a
                   href="/barbearia-vintage"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 font-semibold text-lp-champagne transition-colors hover:text-lp-offwhite"
+                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-lp-champagne transition-colors hover:text-lp-offwhite"
                 >
                   Abrir agenda real
                   <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </a>
               </div>
+
+              <BookingDemo />
+
+              <p className="mt-3 text-[11px] text-lp-offwhite/50">
+                Página pública · Barbearia Vintage Club
+              </p>
             </div>
           </div>
         </section>
@@ -719,8 +706,8 @@ export const LandingPage = () => {
                       className={cn(
                         'flex h-full flex-col rounded-2xl border p-6 sm:p-7',
                         isHighlighted
-                          ? 'border-lp-champagne/35 bg-lp-charcoal text-lp-offwhite'
-                          : 'border-lp-line bg-lp-paper/45 text-lp-charcoal',
+                          ? 'border-lp-charcoal bg-lp-charcoal text-lp-offwhite'
+                          : 'border-lp-line/60 bg-transparent text-lp-charcoal',
                       )}
                     >
                       <div className="flex items-start justify-between gap-3">
@@ -881,13 +868,6 @@ export const LandingPage = () => {
 
         {/* CTA final */}
         <section className="relative overflow-hidden bg-lp-charcoal py-16 text-lp-offwhite sm:py-20">
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute -right-6 top-1/2 -translate-y-1/2 select-none font-serif text-[16rem] leading-none text-lp-champagne/[0.035] sm:text-[24rem]"
-          >
-            A
-          </span>
-
           <div className="relative z-10 mx-auto flex max-w-[1240px] flex-col gap-8 px-5 sm:px-8 lg:flex-row lg:items-end lg:justify-between">
             <Reveal>
               <div className="max-w-2xl">

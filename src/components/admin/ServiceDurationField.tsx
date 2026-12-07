@@ -65,7 +65,7 @@ export const ServiceDurationField = ({ serviceId, minutes, onSave }: ServiceDura
         onClick={() => void save()}
         disabled={saving || Number(draft) === minutes}
       >
-        {saving ? 'Salvando...' : 'Salvar'}
+        {saving ? 'Salvando…' : 'Salvar'}
       </Button>
     </div>
   );

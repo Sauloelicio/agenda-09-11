@@ -62,11 +62,15 @@ const getThemeStyle = (color: string, style: SiteStyle): React.CSSProperties => 
       }, 0)
     : 0;
   const primary = hexToHsl(color);
+  const [primaryHue, primarySaturation, primaryLightness] = primary.split(' ');
+  const inkLightness = Math.min(parseFloat(primaryLightness), 30);
+  const primaryInk = `${primaryHue} ${primarySaturation} ${inkLightness}%`;
   const foreground = luminance > 0.4 ? '40 15% 15%' : '0 0% 100%';
 
   return {
     '--primary': primary,
     '--primary-foreground': foreground,
+    '--primary-ink': primaryInk,
     '--accent': primary,
     '--accent-foreground': foreground,
     '--ring': primary,
@@ -324,8 +328,9 @@ export const PublicBooking = () => {
 
   if (remotePageLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
-        <div className="h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+      <div role="status" className="flex min-h-screen items-center justify-center bg-muted/30">
+        <div className="h-7 w-7 animate-spin rounded-full border-2 border-primary/30 border-t-primary" />
+        <span className="sr-only">Carregando agenda…</span>
       </div>
     );
   }
@@ -351,7 +356,7 @@ export const PublicBooking = () => {
     );
   }
 
-  let logoBoxClassName = 'h-10 w-10 bg-primary/10 text-primary sm:h-12 sm:w-12';
+  let logoBoxClassName = 'h-10 w-10 bg-primary/10 text-primary-ink sm:h-12 sm:w-12';
   if (hasTenantLogo) {
     logoBoxClassName = logoIsWide
       ? 'h-20 w-32 border border-border bg-background sm:h-24 sm:w-44'
@@ -594,30 +599,31 @@ Te esperamos ${isDayMode ? 'no dia' : 'no horário'} marcado! 🤍`;
   return (
     <div
       className={cn(
-        'public-booking min-h-screen bg-gradient-to-br from-background via-muted/30 to-background text-foreground',
+        'public-booking min-h-screen bg-muted/25 text-foreground',
         isEmbedded ? 'pb-4' : 'pb-16',
       )}
       data-site-style={tenant.site_style ?? 'warm'}
       style={getThemeStyle(tenant.primary_color ?? '#e54878', tenant.site_style ?? 'warm')}
     >
       {/* Dynamic Header */}
-      <header className={`bg-card border-border ${tenant.site_style === 'bold' ? 'border-b-4 border-primary shadow-md' : 'border-b shadow-xs'}`}>
-        <div className={cn('container mx-auto px-4 relative max-w-xl', isEmbedded ? 'py-4' : 'py-6')}>
+      <header className="border-b border-border/70 bg-card">
+        <div className={cn('container relative mx-auto max-w-xl px-4', isEmbedded ? 'py-4' : 'py-6')}>
           {!isEmbedded && (
             <Link
               to={isRemoteTenant ? '/admin' : `/demo/admin/${tenant.slug}`}
               onClick={() => { if (!isRemoteTenant) setCurrentTenant(tenant); }}
               title="Acessar Painel Administrativo"
-              className="absolute right-4 top-4 p-2 text-muted-foreground/40 hover:text-foreground transition-colors"
+              aria-label="Acessar painel administrativo"
+              className="absolute right-3 top-3 p-2 text-muted-foreground/50 transition-colors hover:text-foreground"
             >
-              <Lock className="h-4 w-4" />
+              <Lock className="h-3.5 w-3.5" />
             </Link>
           )}
 
-          <div className="flex flex-col items-center text-center space-y-2">
+          <div className="flex flex-col items-center space-y-2 text-center">
             <div
               className={cn(
-                'flex items-center justify-center rounded-2xl font-bold shadow-inner overflow-hidden',
+                'flex items-center justify-center overflow-hidden rounded-2xl font-bold',
                 logoBoxClassName,
               )}
             >
@@ -625,6 +631,8 @@ Te esperamos ${isDayMode ? 'no dia' : 'no horário'} marcado! 🤍`;
                 <img
                   src={tenant.logo_url ?? ''}
                   alt={`Logo de ${tenant.name}`}
+                  width={160}
+                  height={160}
                   className="h-full w-full object-contain p-1 sm:p-1.5"
                   loading="eager"
                   decoding="async"
@@ -651,7 +659,7 @@ Te esperamos ${isDayMode ? 'no dia' : 'no horário'} marcado! 🤍`;
             {tenant.bio && <p className="text-xs text-muted-foreground max-w-sm">{tenant.bio}</p>}
 
             <div className="flex items-center gap-2 pt-1">
-              <Badge variant="outline" className="text-[10px] font-semibold text-primary border-primary/30 bg-primary/5 uppercase tracking-wider">
+              <Badge variant="outline" className="border-primary/30 bg-primary/5 text-[10px] font-semibold uppercase tracking-wider text-primary-ink">
                 {tenant.segment === 'barbershop' ? 'Barbearia & Salão' : tenant.segment === 'gym' ? 'Academia & Aulas' : 'Estética & Beleza'}
               </Badge>
               {tenant.address && <span className="text-[11px] text-muted-foreground">· {tenant.address}</span>}
@@ -662,12 +670,12 @@ Te esperamos ${isDayMode ? 'no dia' : 'no horário'} marcado! 🤍`;
 
       {/* Main Booking Container */}
       <main className="container mx-auto px-4 pt-6 max-w-xl">
-        <Card className="relative overflow-hidden border-border shadow-xl backdrop-blur-xs">
-          <CardHeader className="text-center pb-3">
-            <CardTitle className="text-xl flex items-center justify-center gap-2">
-              <CalendarIcon className="h-5 w-5 text-primary" />
+        <Card className="relative overflow-hidden border-border/70 shadow-sm">
+          <CardHeader className="pb-3 text-center">
+            <h2 className="flex items-center justify-center gap-2 text-xl font-semibold leading-none tracking-tight">
+              <CalendarIcon className="h-5 w-5 text-primary-ink" aria-hidden="true" />
               Agende seu Horário
-            </CardTitle>
+            </h2>
             <CardDescription className="text-xs">{stepDescription}</CardDescription>
           </CardHeader>
 
@@ -766,8 +774,13 @@ Te esperamos ${isDayMode ? 'no dia' : 'no horário'} marcado! 🤍`;
                   </DialogHeader>
                   <div className="space-y-4 pt-2">
                     <div className="space-y-2">
-                      <Label className="text-xs">Digite seu telefone cadastrado</Label>
+                      <Label htmlFor="lookup-phone" className="text-xs">Digite seu telefone cadastrado</Label>
                       <Input
+                        id="lookup-phone"
+                        type="tel"
+                        name="lookup-phone"
+                        inputMode="tel"
+                        autoComplete="tel"
                         placeholder="(00) 00000-0000"
                         value={lookupPhone}
                         onChange={(event) => setLookupPhone(formatPhone(event.target.value))}
@@ -775,7 +788,7 @@ Te esperamos ${isDayMode ? 'no dia' : 'no horário'} marcado! 🤍`;
                     </div>
 
                     {lookupError ? (
-                      <p className="text-xs text-destructive text-center py-4">{lookupError}</p>
+                      <p role="alert" className="py-4 text-center text-xs text-destructive">{lookupError}</p>
                     ) : myAppointments.length === 0 ? (
                       <p className="text-xs text-muted-foreground text-center py-4">
                         {cleanLookup.length >= 8
@@ -836,7 +849,7 @@ Te esperamos ${isDayMode ? 'no dia' : 'no horário'} marcado! 🤍`;
               className="absolute inset-0 z-10 flex items-center justify-center bg-card/95 p-6 backdrop-blur-sm animate-in fade-in zoom-in-95 duration-300"
             >
               <div className="w-full max-w-sm space-y-4 text-center">
-                <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full border border-primary/20 bg-primary/10 text-primary shadow-sm animate-in zoom-in-50 duration-500">
+                <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full border border-primary/20 bg-primary/10 text-primary-ink shadow-sm animate-in zoom-in-50 duration-500">
                   <CheckCircle2 className="h-8 w-8" />
                 </div>
                 <div className="space-y-1">
@@ -853,7 +866,7 @@ Te esperamos ${isDayMode ? 'no dia' : 'no horário'} marcado! 🤍`;
                   </p>
                   <p className="font-medium text-foreground">{clientName.trim()}</p>
                 </div>
-                <p className="text-xs text-muted-foreground animate-pulse">Abrindo o WhatsApp...</p>
+                <p className="text-xs text-muted-foreground">Abrindo o WhatsApp…</p>
                 <Button type="button" variant="outline" className="h-10 w-full gap-2 text-xs" onClick={resetBooking}>
                   <RefreshCw className="h-3.5 w-3.5" />
                   Fazer novo agendamento

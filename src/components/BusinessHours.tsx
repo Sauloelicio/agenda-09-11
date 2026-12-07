@@ -9,7 +9,7 @@ export const BusinessHours = () => {
   return (
     <div className="mt-6 pt-6 border-t border-border">
       <div className="flex items-center gap-2 mb-3">
-        <Clock className="h-4 w-4 text-primary" />
+        <Clock className="h-4 w-4 text-primary-ink" />
         <h3 className="text-foreground font-semibold text-sm">Horário de Funcionamento</h3>
       </div>
       <div className="space-y-1 text-xs text-muted-foreground">

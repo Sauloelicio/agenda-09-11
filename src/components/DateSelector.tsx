@@ -20,7 +20,7 @@ export const DateSelector = () => {
   return (
     <div className="space-y-3">
       <Label className="text-foreground flex items-center gap-2 text-sm">
-        <CalendarIcon className="h-4 w-4 text-primary" />
+        <CalendarIcon className="h-4 w-4 text-primary-ink" />
         Selecione a Data
       </Label>
       <div className="flex justify-center">
@@ -43,7 +43,7 @@ export const DateSelector = () => {
             caption: "flex justify-center pt-1 relative items-center text-foreground",
             caption_label: "text-sm font-medium text-foreground",
             nav: "space-x-1 flex items-center",
-            nav_button: "inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 border border-border bg-transparent hover:bg-muted text-foreground h-7 w-7",
+            nav_button: "inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 border border-border bg-transparent hover:bg-muted text-foreground h-7 w-7",
             nav_button_previous: "absolute left-1",
             nav_button_next: "absolute right-1",
             table: "w-full border-collapse space-y-1",
@@ -51,7 +51,7 @@ export const DateSelector = () => {
             head_cell: "text-muted-foreground rounded-md w-8 font-normal text-xs",
             row: "flex w-full mt-2",
             cell: "relative p-0 text-center text-sm focus-within:relative focus-within:z-20",
-            day: "inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 hover:bg-muted h-8 w-8 text-foreground",
+            day: "inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 hover:bg-muted h-8 w-8 text-foreground",
             day_selected: "bg-primary text-primary-foreground hover:bg-primary/90",
             day_today: "bg-muted text-foreground",
             day_outside: "text-muted-foreground opacity-50",

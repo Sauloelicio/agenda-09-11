@@ -9,12 +9,11 @@ type BookingLinkBannerProps = {
 };
 
 export const BookingLinkBanner = ({ url, copied, onCopy }: BookingLinkBannerProps) => (
-  <section className="relative overflow-hidden rounded-2xl border border-admin-accent/25 bg-admin-soft/50 p-4 sm:p-5">
-    <div className="pointer-events-none absolute -right-10 -top-12 h-32 w-32 rounded-full bg-admin-accent/15 blur-2xl" aria-hidden="true" />
-    <div className="relative flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+  <section className="rounded-2xl border border-admin-line/15 bg-admin-panel p-4 sm:p-5">
+    <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
       <div className="min-w-0 space-y-1.5">
-        <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-admin-accent">
-          <Link2 className="h-3.5 w-3.5" />
+        <p className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-admin-muted">
+          <Link2 className="h-3.5 w-3.5 text-admin-accent" aria-hidden="true" />
           Link de agendamento
         </p>
         <p className="text-sm font-medium leading-snug text-admin-text">
@@ -24,7 +23,7 @@ export const BookingLinkBanner = ({ url, copied, onCopy }: BookingLinkBannerProp
       </div>
 
       <div className="flex w-full shrink-0 items-center gap-2 md:w-auto">
-        <Button size="sm" variant="outline" className="h-10 flex-1 bg-admin-bg text-xs md:flex-none" onClick={onCopy}>
+        <Button size="sm" variant="outline" className="h-10 flex-1 bg-admin-panel text-xs md:flex-none" onClick={onCopy}>
           {copied ? <Check className="mr-1.5 h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" /> : <Copy className="mr-1.5 h-3.5 w-3.5" />}
           {copied ? 'Copiado!' : 'Copiar link'}
         </Button>

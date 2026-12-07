@@ -24,13 +24,14 @@
     --popover: 0 0% 100%;
     --popover-foreground: 40 15% 15%;
     --primary: 43 74% 49%;
-    --primary-foreground: 0 0% 100%;
+    --primary-foreground: 40 15% 15%;
+    --primary-ink: 42 74% 30%;
     --secondary: 40 20% 96%;
     --secondary-foreground: 40 15% 15%;
     --muted: 40 20% 96%;
-    --muted-foreground: 40 10% 45%;
+    --muted-foreground: 40 10% 38%;
     --accent: 43 74% 49%;
-    --accent-foreground: 0 0% 100%;
+    --accent-foreground: 40 15% 15%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 100%;
     --border: 40 20% 90%;
@@ -40,7 +41,7 @@
     --sidebar-background: 0 0% 98%;
     --sidebar-foreground: 40 15% 15%;
     --sidebar-primary: 43 74% 49%;
-    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-primary-foreground: 40 15% 15%;
     --sidebar-accent: 40 20% 96%;
     --sidebar-accent-foreground: 40 15% 15%;
     --sidebar-border: 40 20% 90%;
@@ -49,25 +50,65 @@
 
   /* Painel administrativo — tema claro é o padrão; escuro via data-theme */
   .admin-shell {
-    --admin-bg: 246 243 236;
+    --admin-bg: 249 247 243;
     --admin-panel: 255 255 255;
-    --admin-soft: 242 238 230;
-    --admin-text: 40 36 30;
-    --admin-muted: 110 104 94;
-    --admin-line: 57 54 47;
-    --admin-accent: 115 90 49;
+    --admin-soft: 245 242 236;
+    --admin-text: 31 29 25;
+    --admin-muted: 99 94 85;
+    --admin-line: 224 218 208;
+    --admin-accent: 122 94 50;
     color-scheme: light;
+
+    /* Alinha os componentes shadcn ao mesmo neutro quente do painel. */
+    --background: 40 24% 97%;
+    --foreground: 38 12% 12%;
+    --card: 0 0% 100%;
+    --card-foreground: 38 12% 12%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 38 12% 12%;
+    --primary: 35 42% 34%;
+    --primary-foreground: 0 0% 100%;
+    --primary-ink: 35 42% 30%;
+    --secondary: 40 20% 95%;
+    --secondary-foreground: 38 12% 16%;
+    --muted: 40 20% 95%;
+    --muted-foreground: 38 8% 38%;
+    --accent: 38 30% 93%;
+    --accent-foreground: 35 42% 26%;
+    --border: 38 18% 89%;
+    --input: 38 18% 86%;
+    --ring: 35 42% 34%;
+    font-variant-numeric: tabular-nums;
   }
 
   .admin-shell[data-theme='dark'] {
-    --admin-bg: 23 23 20;
-    --admin-panel: 37 35 31;
-    --admin-soft: 48 45 39;
+    --admin-bg: 20 20 18;
+    --admin-panel: 28 27 24;
+    --admin-soft: 38 36 32;
     --admin-text: 240 237 229;
-    --admin-muted: 169 164 154;
+    --admin-muted: 165 160 150;
     --admin-line: 240 237 229;
     --admin-accent: 208 177 124;
     color-scheme: dark;
+
+    --background: 40 10% 8%;
+    --foreground: 40 20% 94%;
+    --card: 40 8% 11%;
+    --card-foreground: 40 20% 94%;
+    --popover: 40 8% 11%;
+    --popover-foreground: 40 20% 94%;
+    --primary: 38 45% 65%;
+    --primary-foreground: 35 30% 12%;
+    --primary-ink: 38 45% 72%;
+    --secondary: 38 8% 17%;
+    --secondary-foreground: 40 20% 94%;
+    --muted: 38 8% 17%;
+    --muted-foreground: 40 8% 62%;
+    --accent: 38 10% 19%;
+    --accent-foreground: 40 20% 94%;
+    --border: 38 8% 20%;
+    --input: 38 8% 22%;
+    --ring: 38 45% 65%;
   }
 
   .dark {
@@ -78,13 +119,14 @@
     --popover: 40 15% 12%;
     --popover-foreground: 0 0% 98%;
     --primary: 43 74% 49%;
-    --primary-foreground: 0 0% 100%;
+    --primary-foreground: 40 15% 15%;
+    --primary-ink: 43 74% 65%;
     --secondary: 40 15% 18%;
     --secondary-foreground: 0 0% 98%;
     --muted: 40 15% 18%;
     --muted-foreground: 40 10% 60%;
     --accent: 43 74% 49%;
-    --accent-foreground: 0 0% 100%;
+    --accent-foreground: 40 15% 15%;
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 0 0% 98%;
     --border: 40 15% 20%;
@@ -93,7 +135,7 @@
     --sidebar-background: 40 15% 10%;
     --sidebar-foreground: 0 0% 98%;
     --sidebar-primary: 43 74% 49%;
-    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-primary-foreground: 40 15% 15%;
     --sidebar-accent: 40 15% 18%;
     --sidebar-accent-foreground: 0 0% 98%;
     --sidebar-border: 40 15% 20%;
@@ -108,6 +150,42 @@
 
   body {
     @apply bg-background text-foreground;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Títulos e textos longos quebram de forma mais equilibrada. */
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  /* Remove o atraso de toque em botões e links no mobile. */
+  button,
+  a,
+  [role='button'] {
+    touch-action: manipulation;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 }
 
@@ -149,17 +227,7 @@ html {
   display: none;
 }
 
-/* Textura sutil de papel no hero — sem imagens externas. */
-.landing .lp-grain::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  opacity: 0.035;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-
+/* Faixa de revelação suave — sem texturas ou ruído decorativo. */
 .landing .lp-reveal {
   opacity: 0;
   transform: translateY(14px);

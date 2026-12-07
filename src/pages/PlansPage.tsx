@@ -35,10 +35,10 @@ const PlansPage: React.FC = () => {
     <main className="min-h-screen bg-muted/20 px-4 py-8">
       <div className="mx-auto max-w-5xl space-y-6">
         <div className="text-center">
-          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary">
-            {blocked ? <AlertCircle className="h-6 w-6" /> : <CalendarClock className="h-6 w-6" />}
+          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary-ink">
+            {blocked ? <AlertCircle className="h-6 w-6" aria-hidden="true" /> : <CalendarClock className="h-6 w-6" aria-hidden="true" />}
           </div>
-          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+          <h1 className="font-display text-2xl font-semibold tracking-tight sm:text-3xl">
             {welcome
               ? 'Sua agenda está pronta 🎉'
               : blocked
@@ -60,20 +60,20 @@ const PlansPage: React.FC = () => {
 
         <div className="grid gap-4 md:grid-cols-3">
           {BILLING_PLANS.map((plan) => (
-            <Card key={plan.id} className="flex flex-col justify-between">
+            <Card key={plan.id} className="flex flex-col justify-between border-border/70 shadow-sm">
               <CardHeader>
-                <CardTitle className="text-lg">{plan.name}</CardTitle>
+                <CardTitle className="font-display text-lg font-semibold">{plan.name}</CardTitle>
                 <CardDescription>{plan.description}</CardDescription>
                 <div className="mt-4 flex items-baseline gap-1">
-                  <span className="text-3xl font-extrabold">{formatBRL(plan.priceCents)}</span>
+                  <span className="font-display text-3xl font-semibold tracking-tight tabular-nums">{formatBRL(plan.priceCents)}</span>
                   <span className="text-xs text-muted-foreground">/mês</span>
                 </div>
               </CardHeader>
               <CardContent className="space-y-3">
                 <ul className="space-y-2 text-xs text-muted-foreground">
                   {plan.highlights.map((item) => (
-                    <li key={item} className="flex items-center gap-2">
-                      <Check className="h-4 w-4 text-primary" /> {item}
+                    <li key={item} className="flex items-start gap-2">
+                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary-ink" aria-hidden="true" /> {item}
                     </li>
                   ))}
                 </ul>

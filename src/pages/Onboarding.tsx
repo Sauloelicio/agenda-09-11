@@ -410,8 +410,8 @@ export const Onboarding = () => {
 
   if (demoComplete) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-background via-muted/20 to-background px-3 py-8 sm:px-4">
-        <Card className="w-full max-w-lg border-border/80 shadow-2xl">
+      <main className="flex min-h-screen items-center justify-center bg-muted/25 px-3 py-8 sm:px-4">
+        <Card className="w-full max-w-lg border-border/70 shadow-sm">
           <CardHeader className="text-center">
             <Badge variant="secondary" className="mx-auto">MODO DEMONSTRAÇÃO</Badge>
             <CardTitle className="text-2xl">Configuração demonstrativa concluída</CardTitle>
@@ -454,13 +454,13 @@ export const Onboarding = () => {
             </p>
           </CardContent>
         </Card>
-      </div>
+      </main>
     );
   }
 
   return (
-    <div className="flex min-h-screen flex-col justify-center bg-gradient-to-br from-background via-muted/20 to-background px-3 py-6 sm:px-4 sm:py-10">
-      <div className="max-w-xl w-full mx-auto">
+    <main className="flex min-h-screen flex-col justify-center bg-muted/25 px-3 py-6 sm:px-4 sm:py-10">
+      <div className="mx-auto w-full max-w-xl">
         {/* Back to Home & Step indicator */}
         <div className="mb-4 flex items-center justify-between sm:mb-6">
           <Button variant="ghost" size="sm" asChild className="-ml-2 min-h-10 text-muted-foreground hover:text-foreground">
@@ -472,7 +472,7 @@ export const Onboarding = () => {
 
           <div className="flex items-center gap-2">
             {isDemoMode && <Badge variant="secondary" className="text-[9px]">DEMO</Badge>}
-            <Badge variant="outline" className="border-primary/30 px-3 py-1 font-semibold text-xs text-primary">
+            <Badge variant="outline" className="border-primary/30 px-3 py-1 text-xs font-semibold text-primary-ink">
               Passo {step} de 4 <span className="ml-1 text-muted-foreground">· {progressPercent}%</span>
             </Badge>
           </div>
@@ -486,7 +486,7 @@ export const Onboarding = () => {
 
         {/* Progress Bar */}
         <div
-          className="mb-5 h-2 w-full overflow-hidden rounded-full bg-muted sm:mb-8"
+          className="mb-5 h-1.5 w-full overflow-hidden rounded-full bg-muted sm:mb-8"
           role="progressbar"
           aria-label="Progresso da configuração"
           aria-valuemin={0}
@@ -494,26 +494,26 @@ export const Onboarding = () => {
           aria-valuenow={progressPercent}
         >
           <div 
-            className="bg-primary h-full transition-all duration-300 ease-out"
+            className="h-full bg-primary transition-[width] duration-300 ease-out"
             style={{ width: `${progressPercent}%` }}
           />
         </div>
 
-        <Card className="border-border/80 shadow-2xl">
+        <Card className="border-border/70 shadow-sm">
           <CardHeader className="pb-3 text-center sm:pb-4">
-            <div className="mx-auto mb-2 flex h-11 w-11 items-center justify-center rounded-2xl bg-primary/10 text-primary shadow-inner sm:h-12 sm:w-12">
+            <div className="mx-auto mb-2 flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary-ink sm:h-12 sm:w-12">
               {step === 1 && <Building2 className="h-6 w-6" />}
               {step === 2 && <Scissors className="h-6 w-6" />}
               {step === 3 && <Paintbrush className="h-6 w-6" />}
               {step === 4 && <Clock className="h-6 w-6" />}
             </div>
 
-            <CardTitle className="text-xl font-bold sm:text-2xl">
+            <h1 className="font-display text-xl font-semibold leading-tight tracking-tight sm:text-2xl">
               {step === 1 && 'Dados do seu Negócio'}
               {step === 2 && 'Qual é o seu Segmento?'}
               {step === 3 && 'A cara do seu site'}
               {step === 4 && 'Agenda & Primeiro Serviço'}
-            </CardTitle>
+            </h1>
             <CardDescription className="text-sm">
               {step === 1 && 'Identifique sua empresa e escolha seu link exclusivo de agendamento.'}
               {step === 2 && 'Personalizamos as regras (individual ou turma) de acordo com seu ramo.'}
@@ -556,7 +556,7 @@ export const Onboarding = () => {
                     <span className="text-xs text-muted-foreground font-mono">agendou.app/</span>
                     <input
                       id="biz-slug"
-                      className="w-full bg-transparent border-0 px-1 py-2 text-sm font-semibold text-primary focus:outline-none"
+                      className="w-full border-0 bg-transparent px-1 py-2 text-sm font-semibold text-primary-ink focus:outline-none"
                       placeholder="seu-link"
                       value={slug}
                       onChange={(e) => setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ''))}
@@ -592,7 +592,7 @@ export const Onboarding = () => {
                       <label
                         key={item.id}
                         htmlFor={inputId}
-                        className={`flex cursor-pointer items-start gap-3.5 rounded-xl border-2 p-4 transition-all focus-within:ring-2 focus-within:ring-primary ${
+                        className={`flex cursor-pointer items-start gap-3.5 rounded-xl border-2 p-4 transition-colors focus-within:ring-2 focus-within:ring-primary ${
                           isSelected
                             ? 'border-primary bg-primary/5 shadow-sm'
                             : 'border-border hover:border-border/80 hover:bg-muted/40'
@@ -672,7 +672,7 @@ export const Onboarding = () => {
                             <span className="block truncate text-[10px] font-semibold sm:text-xs">{palette.name}</span>
                             <span className="hidden truncate text-[10px] text-muted-foreground sm:block">{palette.mood}</span>
                           </span>
-                          {selected && <Check className="ml-auto h-4 w-4 shrink-0 text-primary" />}
+                          {selected && <Check className="ml-auto h-4 w-4 shrink-0 text-primary-ink" aria-hidden="true" />}
                         </button>
                       );
                     })}
@@ -741,7 +741,7 @@ export const Onboarding = () => {
                           }}
                         >
                           {logoPreview ? (
-                            <img src={logoPreview} alt="" className="h-full w-full object-contain" />
+                            <img src={logoPreview} alt="" width={36} height={36} className="h-full w-full object-contain" />
                           ) : (
                             (name.trim()[0] || 'N').toUpperCase()
                           )}
@@ -1097,13 +1097,13 @@ export const Onboarding = () => {
                     <ArrowLeft className="mr-2 h-4 w-4" />
                     Voltar
                   </Button>
-                  <Button type="submit" className="h-11 w-full min-w-0 font-bold shadow-lg shadow-primary/20 sm:flex-1" disabled={isCreating}>
+                  <Button type="submit" className="h-11 w-full min-w-0 font-semibold sm:flex-1" disabled={isCreating}>
                     <CheckCircle className="mr-2 h-4 w-4" />
                     <span className="sm:hidden">
-                      {isDemoMode ? 'Concluir demo' : isCreating ? 'Criando...' : isAuthenticated ? 'Criar agenda' : 'Continuar'}
+                      {isDemoMode ? 'Concluir demo' : isCreating ? 'Criando…' : isAuthenticated ? 'Criar agenda' : 'Continuar'}
                     </span>
                     <span className="hidden sm:inline">
-                      {isDemoMode ? 'Concluir demonstração' : isCreating ? 'Criando sua agenda...' : isAuthenticated ? 'Concluir e Abrir Painel' : 'Continuar e Criar Conta'}
+                      {isDemoMode ? 'Concluir demonstração' : isCreating ? 'Criando sua agenda…' : isAuthenticated ? 'Concluir e abrir painel' : 'Continuar e criar conta'}
                     </span>
                   </Button>
                 </div>
@@ -1112,7 +1112,7 @@ export const Onboarding = () => {
           </CardContent>
         </Card>
       </div>
-    </div>
+    </main>
   );
 };
 export default Onboarding;

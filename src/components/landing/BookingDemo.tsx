@@ -193,7 +193,7 @@ export const BookingDemo = () => {
                     onClick={() => selectService(item.id)}
                     aria-pressed={isSelected}
                     className={cn(
-                      'w-full rounded-xl border px-3 py-2.5 text-left transition-all',
+                      'w-full rounded-xl border px-3 py-2.5 text-left transition-colors',
                       isSelected
                         ? 'border-lp-charcoal bg-lp-charcoal text-lp-offwhite shadow-sm'
                         : 'border-lp-charcoal/10 bg-white text-lp-charcoal hover:border-lp-charcoal/30',

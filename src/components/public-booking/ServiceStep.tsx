@@ -17,8 +17,8 @@ export function ServiceStep({ services, selectedId, segment, onSelect, onContinu
 
   return (
     <div>
-      <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-primary">Passo 1</p>
-      <h2 id="booking-step-title" tabIndex={-1} className="mt-0.5 text-lg font-bold text-foreground outline-none">
+      <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-primary-ink">Passo 1</p>
+      <h2 id="booking-step-title" tabIndex={-1} className="mt-1 text-lg font-semibold text-foreground outline-none">
         Escolha o serviço
       </h2>
       <p className="mt-1 text-xs text-muted-foreground">
@@ -44,8 +44,8 @@ export function ServiceStep({ services, selectedId, segment, onSelect, onContinu
                 className={cn(
                   'w-full rounded-xl border p-3.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
                   isSelected
-                    ? 'border-primary bg-primary/10 shadow-sm'
-                    : 'border-border bg-card hover:border-primary/50 hover:bg-muted/30',
+                    ? 'border-primary/40 bg-primary/[0.04] ring-1 ring-primary/15'
+                    : 'border-border/70 bg-card hover:border-border hover:bg-muted/40',
                 )}
               >
                 <span className="flex items-start justify-between gap-3">
@@ -53,13 +53,13 @@ export function ServiceStep({ services, selectedId, segment, onSelect, onContinu
                     <span
                       className={cn(
                         'grid h-8 w-8 shrink-0 place-items-center rounded-lg',
-                        isSelected ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground',
+                        isSelected ? 'bg-primary/10 text-primary-ink' : 'bg-muted text-muted-foreground',
                       )}
                     >
                       <ServiceIcon className="h-4 w-4" aria-hidden="true" />
                     </span>
                     <span className="min-w-0">
-                      <span className="block text-sm font-bold text-foreground">{service.name}</span>
+                      <span className="block text-sm font-semibold text-foreground">{service.name}</span>
                       {service.description && (
                         <span className="mt-0.5 block text-xs leading-relaxed text-muted-foreground">
                           {service.description}
@@ -67,7 +67,7 @@ export function ServiceStep({ services, selectedId, segment, onSelect, onContinu
                       )}
                     </span>
                   </span>
-                  <span className="shrink-0 text-sm font-bold text-primary">
+                  <span className="shrink-0 text-[13px] font-semibold text-primary-ink">
                     {formatBRL(service.price * 100)}
                   </span>
                 </span>
@@ -92,7 +92,7 @@ export function ServiceStep({ services, selectedId, segment, onSelect, onContinu
 
       <Button
         type="button"
-        className="mt-5 h-12 w-full gap-2 text-sm font-bold shadow-sm"
+        className="mt-5 h-11 w-full gap-2 text-sm font-semibold"
         disabled={!selectedId}
         onClick={onContinue}
       >

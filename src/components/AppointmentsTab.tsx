@@ -58,7 +58,7 @@ export const AppointmentsTab = () => {
             <div>
               <p className="font-semibold text-foreground">{a.time} · {a.client_name}</p>
               <p className="text-muted-foreground">{a.service}</p>
-              <a className="text-primary" href={`https://wa.me/55${a.phone.replace(/^55/, '')}`}>{a.phone}</a>
+              <a className="text-primary-ink" href={`https://wa.me/55${a.phone.replace(/^55/, '')}`}>{a.phone}</a>
             </div>
             <div className="flex flex-col gap-1">
               <Button size="sm" variant="outline" onClick={() => setMoving(moving === a.id ? null : a.id)}>Remarcar</Button>

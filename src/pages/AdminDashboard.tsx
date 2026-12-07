@@ -331,12 +331,13 @@ export const AdminDashboard = ({ demoMode = false }: { demoMode?: boolean }) => 
       />
 
       <main className="mx-auto w-full max-w-6xl space-y-5 px-4 py-5 sm:space-y-6 sm:py-6">
+        <h1 className="sr-only">Painel de {currentTenant.name}</h1>
         <BillingBanner tenant={currentTenant} demoMode={demoMode} />
         <BookingLinkBanner url={clientBookingUrl} copied={copied} onCopy={copyLink} />
 
-        <div className="overflow-hidden rounded-2xl border border-admin-line/15 bg-admin-panel shadow-sm">
+        <div className="overflow-hidden rounded-2xl border border-admin-line/15 bg-admin-panel">
         <Tabs value={tab} onValueChange={(value) => setTab(value as AdminTab)}>
-          <div className="grid sm:grid-cols-[184px_1fr]">
+          <div className="grid sm:grid-cols-[196px_1fr]">
             <AdminSidebar
               value={tab}
               onChange={setTab}
@@ -360,11 +361,10 @@ export const AdminDashboard = ({ demoMode = false }: { demoMode?: boolean }) => 
           </TabsContent>
 
           <TabsContent value="services" className="mt-0">
-            <Card className="overflow-hidden border-admin-line/15 bg-admin-panel shadow-sm">
+            <Card className="overflow-hidden rounded-2xl border-admin-line/15 bg-admin-panel">
               <CardHeader className="flex flex-col gap-3 border-b border-admin-line/15 pb-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                  <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-admin-accent">Catálogo</p>
-                  <CardTitle className="mt-1 font-display text-xl">Serviços e preços</CardTitle>
+                  <CardTitle className="font-display text-xl font-semibold">Serviços e preços</CardTitle>
                   <CardDescription className="mt-1 text-xs">
                     Defina duração, valor e capacidade (individual ou turma).
                   </CardDescription>
@@ -383,9 +383,12 @@ export const AdminDashboard = ({ demoMode = false }: { demoMode?: boolean }) => 
                     </DialogHeader>
                     <form onSubmit={handleCreateService} className="mt-2 space-y-4">
                       <div className="space-y-2">
-                        <Label className="text-xs font-semibold">Nome do serviço</Label>
+                        <Label htmlFor="new-service-name" className="text-xs font-semibold">Nome do serviço</Label>
                         <Input
-                          placeholder="Ex: Corte Masculino, Aplicação Gel, Spinning"
+                          id="new-service-name"
+                          name="service-name"
+                          autoComplete="off"
+                          placeholder="Ex: Corte masculino, aplicação gel, spinning…"
                           value={newServiceName}
                           onChange={(e) => setNewServiceName(e.target.value)}
                           required
@@ -394,16 +397,16 @@ export const AdminDashboard = ({ demoMode = false }: { demoMode?: boolean }) => 
 
                       <div className="grid grid-cols-3 gap-3">
                         <div className="space-y-1">
-                          <Label className="text-xs">Preço (R$)</Label>
-                          <Input type="number" min={0} value={newServicePrice} onChange={(e) => setNewServicePrice(Number(e.target.value))} />
+                          <Label htmlFor="new-service-price" className="text-xs">Preço (R$)</Label>
+                          <Input id="new-service-price" name="service-price" type="number" inputMode="decimal" min={0} value={newServicePrice} onChange={(e) => setNewServicePrice(Number(e.target.value))} />
                         </div>
                         <div className="space-y-1">
-                          <Label className="text-xs">Duração (min)</Label>
-                          <Input type="number" min={5} step={5} value={newServiceDuration} onChange={(e) => setNewServiceDuration(Number(e.target.value))} />
+                          <Label htmlFor="new-service-duration" className="text-xs">Duração (min)</Label>
+                          <Input id="new-service-duration" name="service-duration" type="number" inputMode="numeric" min={5} step={5} value={newServiceDuration} onChange={(e) => setNewServiceDuration(Number(e.target.value))} />
                         </div>
                         <div className="space-y-1">
-                          <Label className="text-xs">Vagas / slot</Label>
-                          <Input type="number" min={1} value={newServiceCapacity} onChange={(e) => setNewServiceCapacity(Number(e.target.value))} />
+                          <Label htmlFor="new-service-capacity" className="text-xs">Vagas / slot</Label>
+                          <Input id="new-service-capacity" name="service-capacity" type="number" inputMode="numeric" min={1} value={newServiceCapacity} onChange={(e) => setNewServiceCapacity(Number(e.target.value))} />
                         </div>
                       </div>
 
@@ -421,12 +424,12 @@ export const AdminDashboard = ({ demoMode = false }: { demoMode?: boolean }) => 
                 {services.length === 0 ? (
                   <p className="py-8 text-center text-xs text-admin-muted">Nenhum serviço cadastrado.</p>
                 ) : services.map((srv) => (
-                  <div key={srv.id} className="flex items-start justify-between gap-3 rounded-xl border border-admin-line/15 bg-admin-bg p-3.5">
+                  <div key={srv.id} className="flex items-start justify-between gap-3 rounded-xl border border-admin-line/10 bg-admin-bg/60 p-4">
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <h4 className="font-display text-sm font-bold">{srv.name}</h4>
+                        <h4 className="font-display text-sm font-semibold">{srv.name}</h4>
                         {srv.max_capacity > 1 && (
-                          <Badge variant="secondary" className="bg-blue-500/10 text-[10px] text-blue-700">
+                          <Badge variant="secondary" className="bg-admin-accent/10 text-[10px] text-admin-accent">
                             {srv.max_capacity} vagas / turma
                           </Badge>
                         )}
@@ -473,11 +476,10 @@ export const AdminDashboard = ({ demoMode = false }: { demoMode?: boolean }) => 
           </TabsContent>
 
           <TabsContent value="team" className="mt-0">
-            <Card className="overflow-hidden border-admin-line/15 bg-admin-panel shadow-sm">
+            <Card className="overflow-hidden rounded-2xl border-admin-line/15 bg-admin-panel">
               <CardHeader className="flex flex-col gap-3 border-b border-admin-line/15 pb-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                  <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-admin-accent">Equipe</p>
-                  <CardTitle className="mt-1 font-display text-xl">Profissionais</CardTitle>
+                  <CardTitle className="font-display text-xl font-semibold">Profissionais</CardTitle>
                   <CardDescription className="mt-1 text-xs">
                     Gerencie quem atende no seu estabelecimento (barbeiros, manicures, instrutores).
                   </CardDescription>
@@ -496,16 +498,16 @@ export const AdminDashboard = ({ demoMode = false }: { demoMode?: boolean }) => 
                     </DialogHeader>
                     <form onSubmit={handleCreateProfessional} className="mt-2 space-y-4">
                       <div className="space-y-2">
-                        <Label className="text-xs font-semibold">Nome completo</Label>
-                        <Input placeholder="Ex: Carlos Oliveira, Camila Rocha" value={newProName} onChange={(e) => setNewProName(e.target.value)} required />
+                        <Label htmlFor="new-pro-name" className="text-xs font-semibold">Nome completo</Label>
+                        <Input id="new-pro-name" name="professional-name" autoComplete="off" placeholder="Ex: Carlos Oliveira, Camila Rocha…" value={newProName} onChange={(e) => setNewProName(e.target.value)} required />
                       </div>
                       <div className="space-y-2">
-                        <Label className="text-xs font-semibold">Cargo / especialidade</Label>
-                        <Input placeholder="Ex: Barbeiro Sênior, Nail Designer, Coach" value={newProRole} onChange={(e) => setNewProRole(e.target.value)} />
+                        <Label htmlFor="new-pro-role" className="text-xs font-semibold">Cargo / especialidade</Label>
+                        <Input id="new-pro-role" name="professional-role" autoComplete="off" placeholder="Ex: Barbeiro sênior, nail designer, coach…" value={newProRole} onChange={(e) => setNewProRole(e.target.value)} />
                       </div>
                       <div className="space-y-2">
-                        <Label className="text-xs font-semibold">Telefone WhatsApp</Label>
-                        <Input placeholder="(11) 99999-8888" value={newProPhone} onChange={(e) => setNewProPhone(e.target.value)} />
+                        <Label htmlFor="new-pro-phone" className="text-xs font-semibold">Telefone WhatsApp</Label>
+                        <Input id="new-pro-phone" name="professional-phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="(11) 99999-8888" value={newProPhone} onChange={(e) => setNewProPhone(e.target.value)} />
                       </div>
                       <Button type="submit" className="h-11 w-full font-semibold">Cadastrar profissional</Button>
                     </form>
@@ -517,13 +519,13 @@ export const AdminDashboard = ({ demoMode = false }: { demoMode?: boolean }) => 
                 {professionals.length === 0 ? (
                   <p className="py-8 text-center text-xs text-admin-muted">Nenhum profissional cadastrado.</p>
                 ) : professionals.map((pro) => (
-                  <div key={pro.id} className="flex items-center justify-between gap-3 rounded-xl border border-admin-line/15 bg-admin-bg p-3.5">
+                  <div key={pro.id} className="flex items-center justify-between gap-3 rounded-xl border border-admin-line/10 bg-admin-bg/60 p-4">
                     <div className="flex min-w-0 items-center gap-3">
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-admin-accent/15 font-display text-sm font-bold text-admin-accent">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-admin-accent/10 font-display text-sm font-semibold text-admin-accent">
                         {pro.name.charAt(0)}
                       </div>
                       <div className="min-w-0">
-                        <h4 className="truncate font-display text-sm font-bold">{pro.name}</h4>
+                        <h4 className="truncate font-display text-sm font-semibold">{pro.name}</h4>
                         <p className="truncate text-xs text-admin-muted">{pro.role}</p>
                         {pro.phone && <p className="truncate text-[11px] text-admin-muted">{pro.phone}</p>}
                       </div>
@@ -555,10 +557,9 @@ export const AdminDashboard = ({ demoMode = false }: { demoMode?: boolean }) => 
           </TabsContent>
 
           <TabsContent value="hours" className="mt-0">
-            <Card className="overflow-hidden border-admin-line/15 bg-admin-panel shadow-sm">
+            <Card className="overflow-hidden rounded-2xl border-admin-line/15 bg-admin-panel">
               <CardHeader className="border-b border-admin-line/15 pb-4">
-                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-admin-accent">Disponibilidade</p>
-                <CardTitle className="mt-1 font-display text-xl">Modo da agenda e expediente</CardTitle>
+                <CardTitle className="font-display text-xl font-semibold">Modo da agenda e expediente</CardTitle>
                 <CardDescription className="mt-1 text-xs">
                   Escolha como seus clientes agendam e defina os dias disponíveis. O padrão é por horário.
                 </CardDescription>
@@ -570,6 +571,7 @@ export const AdminDashboard = ({ demoMode = false }: { demoMode?: boolean }) => 
                   <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                     <button
                       type="button"
+                      aria-pressed={bookingMode === 'time'}
                       onClick={() => setBookingMode('time')}
                       className={`flex min-h-[76px] flex-col items-start gap-1 rounded-xl border p-3 text-left transition-colors ${
                         bookingMode === 'time'
@@ -582,6 +584,7 @@ export const AdminDashboard = ({ demoMode = false }: { demoMode?: boolean }) => 
                     </button>
                     <button
                       type="button"
+                      aria-pressed={bookingMode === 'day'}
                       onClick={() => setBookingMode('day')}
                       className={`flex min-h-[76px] flex-col items-start gap-1 rounded-xl border p-3 text-left transition-colors ${
                         bookingMode === 'day'
@@ -602,20 +605,20 @@ export const AdminDashboard = ({ demoMode = false }: { demoMode?: boolean }) => 
 
                 <div className={`grid grid-cols-2 gap-3 sm:grid-cols-4 ${bookingMode === 'day' ? 'hidden' : ''}`}>
                   <div className="space-y-1">
-                    <Label className="text-xs">Início do expediente</Label>
-                    <Input type="time" className="h-10 bg-admin-bg" value={openTime} onChange={(e) => setOpenTime(e.target.value)} />
+                    <Label htmlFor="open-time" className="text-xs">Início do expediente</Label>
+                    <Input id="open-time" type="time" className="h-10 bg-admin-bg" value={openTime} onChange={(e) => setOpenTime(e.target.value)} />
                   </div>
                   <div className="space-y-1">
-                    <Label className="text-xs">Fim do expediente</Label>
-                    <Input type="time" className="h-10 bg-admin-bg" value={closeTime} onChange={(e) => setCloseTime(e.target.value)} />
+                    <Label htmlFor="close-time" className="text-xs">Fim do expediente</Label>
+                    <Input id="close-time" type="time" className="h-10 bg-admin-bg" value={closeTime} onChange={(e) => setCloseTime(e.target.value)} />
                   </div>
                   <div className="space-y-1">
-                    <Label className="text-xs">Almoço início</Label>
-                    <Input type="time" className="h-10 bg-admin-bg" value={lunchStart} onChange={(e) => setLunchStart(e.target.value)} />
+                    <Label htmlFor="lunch-start" className="text-xs">Almoço início</Label>
+                    <Input id="lunch-start" type="time" className="h-10 bg-admin-bg" value={lunchStart} onChange={(e) => setLunchStart(e.target.value)} />
                   </div>
                   <div className="space-y-1">
-                    <Label className="text-xs">Almoço fim</Label>
-                    <Input type="time" className="h-10 bg-admin-bg" value={lunchEnd} onChange={(e) => setLunchEnd(e.target.value)} />
+                    <Label htmlFor="lunch-end" className="text-xs">Almoço fim</Label>
+                    <Input id="lunch-end" type="time" className="h-10 bg-admin-bg" value={lunchEnd} onChange={(e) => setLunchEnd(e.target.value)} />
                   </div>
                 </div>
 
@@ -652,10 +655,9 @@ export const AdminDashboard = ({ demoMode = false }: { demoMode?: boolean }) => 
           </TabsContent>
 
           <TabsContent value="settings" className="mt-0">
-            <Card className="overflow-hidden border-admin-line/15 bg-admin-panel shadow-sm">
+            <Card className="overflow-hidden rounded-2xl border-admin-line/15 bg-admin-panel">
               <CardHeader className="border-b border-admin-line/15 pb-4">
-                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-admin-accent">Meu negócio</p>
-                <CardTitle className="mt-1 font-display text-xl">Configurações</CardTitle>
+                <CardTitle className="font-display text-xl font-semibold">Configurações</CardTitle>
                 <CardDescription className="mt-1 text-xs">
                   Altere nome exibido, WhatsApp de contato, bio e logo do seu negócio.
                 </CardDescription>
@@ -663,16 +665,16 @@ export const AdminDashboard = ({ demoMode = false }: { demoMode?: boolean }) => 
 
               <CardContent className="space-y-4 p-4 sm:p-5">
                 <div className="space-y-2">
-                  <Label className="text-xs font-semibold">Nome do estabelecimento</Label>
-                  <Input className="h-11" value={bizName} onChange={(e) => setBizName(e.target.value)} />
+                  <Label htmlFor="biz-name" className="text-xs font-semibold">Nome do estabelecimento</Label>
+                  <Input id="biz-name" name="business-name" autoComplete="organization" className="h-11" value={bizName} onChange={(e) => setBizName(e.target.value)} />
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-xs font-semibold">WhatsApp para receber mensagens</Label>
-                  <Input className="h-11" value={bizPhone} onChange={(e) => setBizPhone(e.target.value)} />
+                  <Label htmlFor="biz-phone" className="text-xs font-semibold">WhatsApp para receber mensagens</Label>
+                  <Input id="biz-phone" name="business-phone" type="tel" inputMode="tel" autoComplete="tel" className="h-11" value={bizPhone} onChange={(e) => setBizPhone(e.target.value)} />
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-xs font-semibold">Descrição / bio</Label>
-                  <Input className="h-11" value={bizBio} onChange={(e) => setBizBio(e.target.value)} placeholder="Ex: Cortes clássicos, manicure de alto padrão, etc." />
+                  <Label htmlFor="biz-bio" className="text-xs font-semibold">Descrição / bio</Label>
+                  <Input id="biz-bio" name="business-bio" autoComplete="off" className="h-11" value={bizBio} onChange={(e) => setBizBio(e.target.value)} placeholder="Ex: Cortes clássicos, manicure de alto padrão…" />
                 </div>
 
                 {!demoMode && (

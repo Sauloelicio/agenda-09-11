@@ -26,8 +26,9 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
   // Enquanto verifica sessão
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
-        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+      <div role="status" className="flex min-h-screen items-center justify-center bg-muted/25">
+        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" aria-hidden="true" />
+        <span className="sr-only">Carregando…</span>
       </div>
     );
   }
@@ -41,7 +42,7 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
   if (requireOwnerOf && !isOwnerOf(requireOwnerOf)) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background p-4">
-        <Card className="max-w-md w-full shadow-2xl">
+        <Card className="w-full max-w-md border-border/70 shadow-sm">
           <CardHeader className="text-center">
             <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-destructive/10 border border-destructive/20 mx-auto mb-2">
               <ShieldAlert className="h-6 w-6 text-destructive" />
@@ -82,8 +83,9 @@ export const AdminProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ c
 
   if (isLoading || membershipsLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
-        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+      <div role="status" className="flex min-h-screen items-center justify-center bg-muted/25">
+        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" aria-hidden="true" />
+        <span className="sr-only">Carregando…</span>
       </div>
     );
   }
@@ -95,7 +97,7 @@ export const AdminProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ c
   if (authError) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background p-4">
-        <Card className="max-w-md w-full shadow-2xl">
+        <Card className="w-full max-w-md border-border/70 shadow-sm">
           <CardHeader>
             <CardTitle>Não foi possível carregar sua conta</CardTitle>
             <CardDescription>{authError}</CardDescription>
@@ -111,8 +113,9 @@ export const AdminProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ c
 
   if (workspaceLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
-        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+      <div role="status" className="flex min-h-screen items-center justify-center bg-muted/25">
+        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" aria-hidden="true" />
+        <span className="sr-only">Carregando…</span>
       </div>
     );
   }
@@ -120,7 +123,7 @@ export const AdminProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ c
   if (workspaceError) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background p-4">
-        <Card className="max-w-md w-full shadow-2xl">
+        <Card className="w-full max-w-md border-border/70 shadow-sm">
           <CardHeader>
             <CardTitle>Não foi possível carregar sua agenda</CardTitle>
             <CardDescription>{workspaceError}</CardDescription>
@@ -190,8 +193,9 @@ export const MasterProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ 
 
   if (isLoading || membershipsLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
-        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+      <div role="status" className="flex min-h-screen items-center justify-center bg-muted/25">
+        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" aria-hidden="true" />
+        <span className="sr-only">Carregando…</span>
       </div>
     );
   }

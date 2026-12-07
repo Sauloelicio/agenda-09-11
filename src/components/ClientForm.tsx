@@ -20,39 +20,45 @@ export const ClientForm = () => {
     <div className="space-y-4">
       <div className="space-y-2">
         <Label htmlFor="name" className="text-foreground flex items-center gap-2 text-sm">
-          <User className="h-4 w-4 text-primary" />
+          <User className="h-4 w-4 text-primary-ink" />
           Nome Completo
         </Label>
         <Input
           id="name"
+          name="name"
+          autoComplete="name"
           value={scheduleData.clientName}
           onChange={(e) => setClientName(e.target.value)}
           placeholder="Digite seu nome completo"
-          className="bg-background border-border text-foreground placeholder:text-muted-foreground focus:border-primary"
+          className="border-border bg-background text-foreground placeholder:text-muted-foreground focus:border-primary"
         />
       </div>
 
       <div className="space-y-2">
         <Label htmlFor="phone" className="text-foreground flex items-center gap-2 text-sm">
-          <Phone className="h-4 w-4 text-primary" />
+          <Phone className="h-4 w-4 text-primary-ink" />
           Telefone (WhatsApp)
         </Label>
         <Input
           id="phone"
+          name="phone"
+          type="tel"
+          inputMode="tel"
+          autoComplete="tel"
           value={scheduleData.phoneNumber}
           onChange={(e) => setPhoneNumber(e.target.value)}
           placeholder="(79) 9673-7776"
-          className="bg-background border-border text-foreground placeholder:text-muted-foreground focus:border-primary"
+          className="border-border bg-background text-foreground placeholder:text-muted-foreground focus:border-primary"
         />
       </div>
 
       <div className="space-y-2">
         <Label htmlFor="service" className="text-foreground flex items-center gap-2 text-sm">
-          <Sparkles className="h-4 w-4 text-primary" />
+          <Sparkles className="h-4 w-4 text-primary-ink" />
           Serviço Desejado
         </Label>
         <Select value={scheduleData.selectedService} onValueChange={setSelectedService}>
-          <SelectTrigger className="bg-background border-border text-foreground focus:border-primary">
+          <SelectTrigger id="service" aria-label="Serviço desejado" className="border-border bg-background text-foreground focus:border-primary">
             <SelectValue placeholder="Selecione o serviço" />
           </SelectTrigger>
           <SelectContent>
