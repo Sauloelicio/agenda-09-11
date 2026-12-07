@@ -20,29 +20,29 @@ export const ScheduleSummary = () => {
       
       <div className="space-y-2 text-sm">
         <div className="flex items-center gap-2 text-foreground">
-          <User className="h-4 w-4 text-primary" />
+          <User className="h-4 w-4 text-primary-ink" />
           <span>{scheduleData.clientName}</span>
         </div>
         
         <div className="flex items-center gap-2 text-foreground">
-          <Phone className="h-4 w-4 text-primary" />
+          <Phone className="h-4 w-4 text-primary-ink" />
           <span>{scheduleData.phoneNumber}</span>
         </div>
 
         {scheduleData.selectedService && (
           <div className="flex items-center gap-2 text-foreground">
-            <Sparkles className="h-4 w-4 text-primary" />
+            <Sparkles className="h-4 w-4 text-primary-ink" />
             <span>{scheduleData.selectedService}</span>
           </div>
         )}
         
         <div className="flex items-center gap-2 text-foreground">
-          <Calendar className="h-4 w-4 text-primary" />
+          <Calendar className="h-4 w-4 text-primary-ink" />
           <span>{dayOfWeek}, {formattedDate}</span>
         </div>
         
         <div className="flex items-center gap-2 text-foreground">
-          <Clock className="h-4 w-4 text-primary" />
+          <Clock className="h-4 w-4 text-primary-ink" />
           <span>{scheduleData.selectedTime}</span>
         </div>
       </div>

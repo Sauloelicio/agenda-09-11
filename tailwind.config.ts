@@ -1,4 +1,5 @@
 import type { Config } from "tailwindcss";
+import tailwindcssAnimate from "tailwindcss-animate";
 
 export default {
 	darkMode: ["class"],
@@ -18,7 +19,32 @@ export default {
 			}
 		},
 		extend: {
+			fontFamily: {
+				display: ['Sora', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+				body: ['"DM Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+				serif: ['"Instrument Serif"', 'Georgia', 'Cambria', 'serif']
+			},
 			colors: {
+				lp: {
+					charcoal: 'rgb(var(--lp-charcoal) / <alpha-value>)',
+					graphite: 'rgb(var(--lp-graphite) / <alpha-value>)',
+					surface: 'rgb(var(--lp-surface) / <alpha-value>)',
+					champagne: 'rgb(var(--lp-champagne) / <alpha-value>)',
+					'champagne-ink': 'rgb(var(--lp-champagne-ink) / <alpha-value>)',
+					offwhite: 'rgb(var(--lp-offwhite) / <alpha-value>)',
+					muted: 'rgb(var(--lp-muted) / <alpha-value>)',
+					line: 'rgb(var(--lp-line) / <alpha-value>)',
+					paper: 'rgb(var(--lp-paper) / <alpha-value>)'
+				},
+				admin: {
+					bg: 'rgb(var(--admin-bg) / <alpha-value>)',
+					panel: 'rgb(var(--admin-panel) / <alpha-value>)',
+					soft: 'rgb(var(--admin-soft) / <alpha-value>)',
+					text: 'rgb(var(--admin-text) / <alpha-value>)',
+					muted: 'rgb(var(--admin-muted) / <alpha-value>)',
+					line: 'rgb(var(--admin-line) / <alpha-value>)',
+					accent: 'rgb(var(--admin-accent) / <alpha-value>)'
+				},
 				border: 'hsl(var(--border))',
 				input: 'hsl(var(--input))',
 				ring: 'hsl(var(--ring))',
@@ -26,7 +52,8 @@ export default {
 				foreground: 'hsl(var(--foreground))',
 				primary: {
 					DEFAULT: 'hsl(var(--primary))',
-					foreground: 'hsl(var(--primary-foreground))'
+					foreground: 'hsl(var(--primary-foreground))',
+					ink: 'hsl(var(--primary-ink))'
 				},
 				secondary: {
 					DEFAULT: 'hsl(var(--secondary))',
@@ -92,5 +119,5 @@ export default {
 			}
 		}
 	},
-	plugins: [require("tailwindcss-animate")],
+	plugins: [tailwindcssAnimate],
 } satisfies Config;

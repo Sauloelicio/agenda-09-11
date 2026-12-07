@@ -13,7 +13,6 @@ import { toast } from 'sonner';
 import { Lock, LogOut, Trash2, ArrowLeft } from 'lucide-react';
 import { AppointmentsTab } from '@/components/AppointmentsTab';
 import { BusinessSettings, DEFAULT_SETTINGS, generateSlots, toMin } from '@/lib/slots';
-import { LEGACY_ID } from '@/lib/saas';
 
 const ADMIN_EMAIL = 'dona@juliananailsdesign.app';
 
@@ -44,12 +43,20 @@ const Login = ({ onDone }: { onDone: () => void }) => {
   return (
     <Card className="max-w-sm mx-auto mt-16">
       <CardHeader className="text-center">
-        <Lock className="h-6 w-6 text-primary mx-auto" />
+        <Lock className="mx-auto h-6 w-6 text-primary-ink" aria-hidden="true" />
         <CardTitle className="text-lg">{first ? 'Crie sua senha de acesso' : 'Área da Laryssa'}</CardTitle>
       </CardHeader>
       <CardContent>
         <form onSubmit={submit} className="space-y-3">
-          <Input type="password" placeholder="Senha" value={pwd} onChange={(e) => setPwd(e.target.value)} />
+          <Input
+            type="password"
+            name="password"
+            autoComplete="current-password"
+            aria-label="Senha de acesso"
+            placeholder="Senha"
+            value={pwd}
+            onChange={(e) => setPwd(e.target.value)}
+          />
           <Button className="w-full" disabled={loading || pwd.length < 6}>Entrar</Button>
         </form>
       </CardContent>
@@ -74,7 +81,11 @@ const HoursTab = () => {
       service_minutes: Number(s.service_minutes), slot_interval_minutes: Number(s.slot_interval_minutes),
       open_weekdays: s.open_weekdays, updated_at: new Date().toISOString(),
     }).eq('id', 1);
-    error ? toast.error('Erro ao salvar') : toast.success('Horários salvos');
+    if (error) {
+      toast.error('Erro ao salvar');
+    } else {
+      toast.success('Horários salvos');
+    }
   };
   const field = (label: string, el: React.ReactNode) => (
     <label className="space-y-1 text-sm"><span className="text-muted-foreground">{label}</span>{el}</label>
@@ -117,8 +128,8 @@ const Dashboard = () => {
 
   const load = async () => {
     const [s, b] = await Promise.all([
-      supabase.from('services').select('*').eq('business_id', LEGACY_ID).order('sort_order'),
-      supabase.from('blocked_dates').select('date').eq('business_id', LEGACY_ID),
+      supabase.from('services').select('*').order('sort_order'),
+      supabase.from('blocked_dates').select('date'),
     ]);
     setServices((s.data as Service[]) || []);
     setBlocked((b.data || []).map((r) => r.date));
@@ -141,7 +152,7 @@ const Dashboard = () => {
     if (!d) return;
     const key = toKey(d);
     if (blocked.includes(key)) {
-      await supabase.from('blocked_dates').delete().eq('business_id', LEGACY_ID).eq('date', key);
+      await supabase.from('blocked_dates').delete().eq('date', key);
       toast.success('Dia liberado');
     } else {
       await supabase.from('blocked_dates').insert({ date: key });
@@ -163,14 +174,38 @@ const Dashboard = () => {
       <TabsContent value="services">
         <Card><CardContent className="pt-6 space-y-3">
           <div className="flex gap-2">
-            <Input placeholder="Novo serviço" value={newName} onChange={(e) => setNewName(e.target.value)} />
+            <Input
+              name="new-service"
+              autoComplete="off"
+              aria-label="Nome do novo serviço"
+              placeholder="Novo serviço"
+              value={newName}
+              onChange={(e) => setNewName(e.target.value)}
+            />
             <Button onClick={add}>Adicionar</Button>
           </div>
           {services.map((s) => (
             <div key={s.id} className="flex items-center gap-2">
-              <Input defaultValue={s.name} onBlur={(e) => e.target.value !== s.name && update(s.id, { name: e.target.value })} />
-              <Switch checked={s.active} onCheckedChange={(v) => update(s.id, { active: v })} />
-              <Button variant="ghost" size="icon" onClick={() => remove(s.id)}><Trash2 className="h-4 w-4 text-destructive" /></Button>
+              <Input
+                name="service-name"
+                autoComplete="off"
+                aria-label={`Nome do serviço ${s.name}`}
+                defaultValue={s.name}
+                onBlur={(e) => e.target.value !== s.name && update(s.id, { name: e.target.value })}
+              />
+              <Switch
+                checked={s.active}
+                onCheckedChange={(v) => update(s.id, { active: v })}
+                aria-label={`Exibir ${s.name} para as clientes`}
+              />
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => remove(s.id)}
+                aria-label={`Excluir o serviço ${s.name}`}
+              >
+                <Trash2 className="h-4 w-4 text-destructive" aria-hidden="true" />
+              </Button>
             </div>
           ))}
           <p className="text-xs text-muted-foreground">O botão liga/desliga mostra ou esconde o serviço para as clientes.</p>
@@ -209,12 +244,19 @@ const Admin = () => {
   }, []);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background via-secondary to-background px-4 py-6">
+    <div className="min-h-screen bg-muted/25 px-4 py-6">
       <div className="max-w-lg mx-auto flex justify-between items-center mb-4">
-        <Link to="/laryssaresende-nails" className="text-sm text-muted-foreground flex items-center gap-1"><ArrowLeft className="h-4 w-4" />Site</Link>
+        <Link to="/" className="text-sm text-muted-foreground flex items-center gap-1"><ArrowLeft className="h-4 w-4" />Site</Link>
         <h1 className="font-semibold text-foreground">Painel laryssaresende.nails</h1>
         {state === 'in' ? (
-          <Button variant="ghost" size="icon" onClick={() => supabase.auth.signOut()}><LogOut className="h-4 w-4" /></Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => supabase.auth.signOut()}
+            aria-label="Sair da conta"
+          >
+            <LogOut className="h-4 w-4" aria-hidden="true" />
+          </Button>
         ) : <span className="w-9" />}
       </div>
       {state === 'out' && <Login onDone={check} />}

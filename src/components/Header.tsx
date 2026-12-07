@@ -11,11 +11,11 @@ export const Header = () => {
           <Lock className="h-3.5 w-3.5 text-muted-foreground" />
         </Link>
         <div className="flex items-center justify-center space-x-3">
-          <Sparkles className="h-8 w-8 text-primary" />
+          <Sparkles className="h-8 w-8 text-primary-ink" />
           <h1 className="text-2xl md:text-3xl font-bold text-foreground text-center">
             laryssaresende.nails
           </h1>
-          <Sparkles className="h-8 w-8 text-primary scale-x-[-1]" />
+          <Sparkles className="h-8 w-8 scale-x-[-1] text-primary-ink" aria-hidden="true" />
         </div>
         <p className="text-center text-muted-foreground mt-2 text-sm">
           Agendamento Online

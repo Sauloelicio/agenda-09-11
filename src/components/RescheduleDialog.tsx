@@ -72,7 +72,7 @@ export const RescheduleDialog = () => {
   return (
     <Dialog open={open} onOpenChange={(o) => { setOpen(o); if (!o) { setAppt(undefined); setDate(undefined); setTime(''); } }}>
       <DialogTrigger asChild>
-        <Button variant="ghost" className="w-full text-sm text-primary">
+        <Button variant="ghost" className="w-full text-sm text-primary-ink">
           <CalendarClock className="h-4 w-4 mr-2" />Remarcar ou cancelar
         </Button>
       </DialogTrigger>
@@ -81,7 +81,16 @@ export const RescheduleDialog = () => {
         <div className="space-y-2">
           <p className="text-sm text-muted-foreground">Digite o telefone usado no agendamento.</p>
           <div className="flex gap-2">
-            <Input inputMode="tel" placeholder="(79) 99999-9999" value={phone} onChange={(e) => setPhone(e.target.value)} />
+            <Input
+              type="tel"
+              name="phone"
+              inputMode="tel"
+              autoComplete="tel"
+              aria-label="Telefone usado no agendamento"
+              placeholder="(79) 99999-9999"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+            />
             <Button onClick={find} disabled={busy || phone.replace(/\D/g, '').length < 10}>Buscar</Button>
           </div>
         </div>

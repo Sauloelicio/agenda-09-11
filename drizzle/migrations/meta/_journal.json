@@ -26,29 +26,15 @@
     {
       "idx": 3,
       "version": "7",
-      "when": 1794281181370,
-      "tag": "0003_saas_phase1_multitenant",
+      "when": 1794244857640,
+      "tag": "0003_multi_tenant_saas",
       "breakpoints": true
     },
     {
       "idx": 4,
       "version": "7",
-      "when": 1794282273817,
-      "tag": "0004_saas_owner_onboarding",
-      "breakpoints": true
-    },
-    {
-      "idx": 5,
-      "version": "7",
-      "when": 1794282294038,
-      "tag": "0005_tenant_booking_validation",
-      "breakpoints": true
-    },
-    {
-      "idx": 6,
-      "version": "7",
-      "when": 1794356122301,
-      "tag": "0006_protect_trial_and_catalog_rules",
+      "when": 1794244857641,
+      "tag": "0004_real_tenant_accounts",
       "breakpoints": true
     }
   ]

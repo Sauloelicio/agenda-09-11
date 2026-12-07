@@ -6,6 +6,13 @@ export type Json =
   | { [key: string]: Json | undefined }
   | Json[]
 
+type TableShape<Row, Insert, Update> = {
+  Row: Row
+  Insert: Insert
+  Update: Update
+  Relationships: []
+}
+
 export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
@@ -14,92 +21,311 @@ export type Database = {
   }
   public: {
     Tables: {
+      tenants: TableShape<
+        {
+          id: string
+          slug: string
+          name: string
+          segment: string
+          phone: string
+          email: string | null
+          logo_url: string | null
+          primary_color: string | null
+          site_style: string
+          bio: string | null
+          address: string | null
+          plan: string
+          subscription_status: string
+          trial_started_at: string
+          trial_ends_at: string
+          billing_customer_id: string | null
+          billing_subscription_id: string | null
+          billing_checkout_id: string | null
+          billing_method: 'CARD' | 'PIX' | null
+          billing_tax_id: string | null
+          current_period_end: string | null
+          billing_reminder_stage: number
+          billing_updated_at: string | null
+          created_at: string
+          updated_at: string
+        },
+        {
+          id?: string
+          slug: string
+          name: string
+          segment?: string
+          phone: string
+          email?: string | null
+          logo_url?: string | null
+          primary_color?: string | null
+          site_style?: string
+          bio?: string | null
+          address?: string | null
+          plan?: string
+          subscription_status?: string
+          trial_started_at?: string
+          trial_ends_at?: string
+          billing_customer_id?: string | null
+          billing_subscription_id?: string | null
+          billing_checkout_id?: string | null
+          billing_method?: 'CARD' | 'PIX' | null
+          billing_tax_id?: string | null
+          current_period_end?: string | null
+          billing_reminder_stage?: number
+          billing_updated_at?: string | null
+          created_at?: string
+          updated_at?: string
+        },
+        {
+          slug?: string
+          name?: string
+          segment?: string
+          phone?: string
+          email?: string | null
+          logo_url?: string | null
+          primary_color?: string | null
+          site_style?: string
+          bio?: string | null
+          address?: string | null
+          billing_customer_id?: string | null
+          billing_subscription_id?: string | null
+          billing_checkout_id?: string | null
+          billing_method?: 'CARD' | 'PIX' | null
+          billing_tax_id?: string | null
+          current_period_end?: string | null
+          billing_reminder_stage?: number
+          billing_updated_at?: string | null
+          updated_at?: string
+        }
+      >
+      tenant_members: TableShape<
+        { id: string; tenant_id: string; user_id: string; role: string; created_at: string },
+        { id?: string; tenant_id: string; user_id: string; role?: string; created_at?: string },
+        { role?: string }
+      >
+      master_admins: TableShape<
+        { user_id: string; note: string | null; created_at: string },
+        { user_id: string; note?: string | null; created_at?: string },
+        { note?: string | null }
+      >
+      profiles: TableShape<
+        {
+          id: string
+          email: string | null
+          full_name: string | null
+          avatar_url: string | null
+          provider: string
+          email_verified: boolean
+          created_at: string
+          updated_at: string
+        },
+        {
+          id: string
+          email?: string | null
+          full_name?: string | null
+          avatar_url?: string | null
+          provider?: string
+          email_verified?: boolean
+          created_at?: string
+          updated_at?: string
+        },
+        {
+          email?: string | null
+          full_name?: string | null
+          avatar_url?: string | null
+          provider?: string
+          email_verified?: boolean
+          updated_at?: string
+        }
+      >
+      tenant_settings: TableShape<
+        {
+          tenant_id: string
+          open_time: string
+          close_time: string
+          lunch_start: string | null
+          lunch_end: string | null
+          service_minutes: number
+          slot_interval_minutes: number
+          open_weekdays: number[]
+          booking_mode: string
+          updated_at: string
+        },
+        {
+          tenant_id: string
+          open_time?: string
+          close_time?: string
+          lunch_start?: string | null
+          lunch_end?: string | null
+          service_minutes?: number
+          slot_interval_minutes?: number
+          open_weekdays?: number[]
+          booking_mode?: string
+          updated_at?: string
+        },
+        {
+          open_time?: string
+          close_time?: string
+          lunch_start?: string | null
+          lunch_end?: string | null
+          service_minutes?: number
+          slot_interval_minutes?: number
+          open_weekdays?: number[]
+          booking_mode?: string
+          updated_at?: string
+        }
+      >
+      tenant_services: TableShape<
+        {
+          id: string
+          tenant_id: string
+          name: string
+          description: string | null
+          duration_minutes: number
+          price: number
+          max_capacity: number
+          active: boolean
+          sort_order: number
+          created_at: string
+        },
+        {
+          id?: string
+          tenant_id: string
+          name: string
+          description?: string | null
+          duration_minutes: number
+          price?: number
+          max_capacity?: number
+          active?: boolean
+          sort_order?: number
+          created_at?: string
+        },
+        {
+          name?: string
+          description?: string | null
+          duration_minutes?: number
+          price?: number
+          max_capacity?: number
+          active?: boolean
+          sort_order?: number
+        }
+      >
+      tenant_professionals: TableShape<
+        {
+          id: string
+          tenant_id: string
+          name: string
+          role: string
+          phone: string | null
+          avatar_url: string | null
+          active: boolean
+          created_at: string
+        },
+        {
+          id?: string
+          tenant_id: string
+          name: string
+          role?: string
+          phone?: string | null
+          avatar_url?: string | null
+          active?: boolean
+          created_at?: string
+        },
+        {
+          name?: string
+          role?: string
+          phone?: string | null
+          avatar_url?: string | null
+          active?: boolean
+        }
+      >
+      tenant_appointments: TableShape<
+        {
+          id: string
+          tenant_id: string
+          service_id: string
+          professional_id: string | null
+          service_name: string
+          professional_name: string | null
+          client_name: string
+          phone: string
+          date: string
+          time: string
+          status: string
+          price: number
+          created_at: string
+        },
+        {
+          id?: string
+          tenant_id: string
+          service_id: string
+          professional_id?: string | null
+          service_name: string
+          professional_name?: string | null
+          client_name: string
+          phone: string
+          date: string
+          time: string
+          status?: string
+          price?: number
+          created_at?: string
+        },
+        { status?: string; date?: string; time?: string }
+      >
       appointments: {
         Row: {
-          business_id: string
           client_name: string
           created_at: string
           date: string
           id: string
           phone: string
-          professional_id: string | null
           service: string
           status: string
           time: string
         }
         Insert: {
-          business_id?: string
           client_name: string
           created_at?: string
           date: string
           id?: string
           phone: string
-          professional_id?: string | null
           service: string
           status?: string
           time: string
         }
         Update: {
-          business_id?: string
           client_name?: string
           created_at?: string
           date?: string
           id?: string
           phone?: string
-          professional_id?: string | null
           service?: string
           status?: string
           time?: string
         }
-        Relationships: [
-          {
-            foreignKeyName: "appointments_business_id_fkey"
-            columns: ["business_id"]
-            isOneToOne: false
-            referencedRelation: "businesses"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "appointments_professional_id_fkey"
-            columns: ["professional_id"]
-            isOneToOne: false
-            referencedRelation: "professionals"
-            referencedColumns: ["id"]
-          },
-        ]
+        Relationships: []
       }
       blocked_dates: {
         Row: {
-          business_id: string
           created_at: string
           date: string
           id: string
         }
         Insert: {
-          business_id?: string
           created_at?: string
           date: string
           id?: string
         }
         Update: {
-          business_id?: string
           created_at?: string
           date?: string
           id?: string
         }
-        Relationships: [
-          {
-            foreignKeyName: "blocked_dates_business_id_fkey"
-            columns: ["business_id"]
-            isOneToOne: false
-            referencedRelation: "businesses"
-            referencedColumns: ["id"]
-          },
-        ]
+        Relationships: []
       }
       business_settings: {
         Row: {
-          business_id: string
+          booking_mode: string
           close_time: string
           id: number
           lunch_end: string | null
@@ -111,7 +337,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
-          business_id?: string
+          booking_mode?: string
           close_time?: string
           id?: number
           lunch_end?: string | null
@@ -123,7 +349,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
-          business_id?: string
+          booking_mode?: string
           close_time?: string
           id?: number
           lunch_end?: string | null
@@ -133,193 +359,32 @@ export type Database = {
           service_minutes?: number
           slot_interval_minutes?: number
           updated_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "business_settings_business_id_fkey"
-            columns: ["business_id"]
-            isOneToOne: false
-            referencedRelation: "businesses"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      businesses: {
-        Row: {
-          created_at: string
-          id: string
-          name: string
-          owner_id: string | null
-          plan: string
-          primary_color: string
-          segment: string
-          slug: string
-          subscription_status: string
-          trial_ends_at: string | null
-          whatsapp: string
-        }
-        Insert: {
-          created_at?: string
-          id?: string
-          name: string
-          owner_id?: string | null
-          plan?: string
-          primary_color?: string
-          segment?: string
-          slug: string
-          subscription_status?: string
-          trial_ends_at?: string | null
-          whatsapp: string
-        }
-        Update: {
-          created_at?: string
-          id?: string
-          name?: string
-          owner_id?: string | null
-          plan?: string
-          primary_color?: string
-          segment?: string
-          slug?: string
-          subscription_status?: string
-          trial_ends_at?: string | null
-          whatsapp?: string
-        }
-        Relationships: []
-      }
-      professionals: {
-        Row: {
-          active: boolean
-          business_id: string
-          created_at: string
-          id: string
-          name: string
-          phone: string | null
-          sort_order: number
-        }
-        Insert: {
-          active?: boolean
-          business_id: string
-          created_at?: string
-          id?: string
-          name: string
-          phone?: string | null
-          sort_order?: number
-        }
-        Update: {
-          active?: boolean
-          business_id?: string
-          created_at?: string
-          id?: string
-          name?: string
-          phone?: string | null
-          sort_order?: number
-        }
-        Relationships: [
-          {
-            foreignKeyName: "professionals_business_id_fkey"
-            columns: ["business_id"]
-            isOneToOne: false
-            referencedRelation: "businesses"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      profiles: {
-        Row: {
-          display_name: string
-          id: string
-        }
-        Insert: {
-          display_name?: string
-          id: string
-        }
-        Update: {
-          display_name?: string
-          id?: string
         }
         Relationships: []
       }
       services: {
         Row: {
           active: boolean
-          business_id: string
           created_at: string
-          duration_minutes: number
           id: string
           name: string
-          price_cents: number
           sort_order: number
         }
         Insert: {
           active?: boolean
-          business_id?: string
           created_at?: string
-          duration_minutes?: number
           id?: string
           name: string
-          price_cents?: number
           sort_order?: number
         }
         Update: {
           active?: boolean
-          business_id?: string
           created_at?: string
-          duration_minutes?: number
           id?: string
           name?: string
-          price_cents?: number
           sort_order?: number
         }
-        Relationships: [
-          {
-            foreignKeyName: "services_business_id_fkey"
-            columns: ["business_id"]
-            isOneToOne: false
-            referencedRelation: "businesses"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      tenant_settings: {
-        Row: {
-          business_id: string
-          close_time: string
-          lunch_end: string | null
-          lunch_start: string | null
-          open_time: string
-          open_weekdays: number[]
-          service_minutes: number
-          slot_interval_minutes: number
-        }
-        Insert: {
-          business_id: string
-          close_time?: string
-          lunch_end?: string | null
-          lunch_start?: string | null
-          open_time?: string
-          open_weekdays?: number[]
-          service_minutes?: number
-          slot_interval_minutes?: number
-        }
-        Update: {
-          business_id?: string
-          close_time?: string
-          lunch_end?: string | null
-          lunch_start?: string | null
-          open_time?: string
-          open_weekdays?: number[]
-          service_minutes?: number
-          slot_interval_minutes?: number
-        }
-        Relationships: [
-          {
-            foreignKeyName: "tenant_settings_business_id_fkey"
-            columns: ["business_id"]
-            isOneToOne: true
-            referencedRelation: "businesses"
-            referencedColumns: ["id"]
-          },
-        ]
+        Relationships: []
       }
       user_roles: {
         Row: {
@@ -344,6 +409,119 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      book_tenant_appointment: {
+        Args: {
+          _date: string
+          _name: string
+          _phone: string
+          _price?: number
+          _professional_id: string | null
+          _service_id: string
+          _service_name: string
+          _tenant_id: string
+          _time: string
+        }
+        Returns: string
+      }
+      change_tenant_appointment: {
+        Args: {
+          _appointment_id: string
+          _cancel?: boolean
+          _new_date?: string | null
+          _new_time?: string | null
+          _phone: string
+        }
+        Returns: undefined
+      }
+      create_tenant_with_owner: {
+        Args: {
+          _booking_mode?: string
+          _close_time: string
+          _lunch_end: string | null
+          _lunch_start: string | null
+          _name: string
+          _open_time: string
+          _open_weekdays: number[]
+          _phone: string
+          _primary_color: string
+          _segment: string
+          _service_capacity: number
+          _service_duration: number
+          _service_name: string
+          _service_price: number
+          _site_style: string
+          _slug: string
+        }
+        Returns: string
+      }
+      find_tenant_appointments: {
+        Args: { _phone: string; _tenant_id: string }
+        Returns: {
+          client_name: string
+          date: string
+          id: string
+          service_name: string
+          time: string
+        }[]
+      }
+      get_public_tenant_page: { Args: { _slug: string }; Returns: Json }
+      is_master: { Args: never; Returns: boolean }
+      master_list_accounts: {
+        Args: never
+        Returns: {
+          tenant_id: string
+          name: string
+          slug: string
+          segment: string
+          plan: string
+          subscription_status: string
+          trial_ends_at: string
+          created_at: string
+          owner_email: string | null
+          owner_name: string | null
+          services_count: number
+          professionals_count: number
+          appointments_count: number
+          clients_count: number
+          revenue_total: number
+        }[]
+      }
+      master_list_users: {
+        Args: never
+        Returns: {
+          user_id: string
+          email: string
+          full_name: string
+          created_at: string
+          last_sign_in_at: string | null
+          is_master: boolean
+          tenant_count: number
+        }[]
+      }
+      master_set_subscription: {
+        Args: { _tenant_id: string; _plan: string; _status: string; _trial_ends_at?: string | null }
+        Returns: undefined
+      }
+      master_set_tenant_owner: {
+        Args: { _tenant_id: string; _email: string }
+        Returns: undefined
+      }
+      master_delete_tenant: { Args: { _tenant_id: string }; Returns: undefined }
+      master_delete_user: { Args: { _user_id: string }; Returns: Json }
+      master_set_master: { Args: { _user_id: string; _enabled: boolean }; Returns: undefined }
+      get_tenant_occupied_slots: {
+        Args: { _date: string; _professional_id?: string | null; _service_id: string; _tenant_id: string }
+        Returns: string[]
+      }
+      get_tenant_day_availability: {
+        Args: { _date: string; _professional_id?: string | null; _service_id: string; _tenant_id: string }
+        Returns: number
+      }
+      tenant_has_access: { Args: { _tenant_id: string }; Returns: boolean }
+      update_tenant_appointment: {
+        Args: { _appointment_id: string; _date?: string | null; _status?: string | null; _time?: string | null }
+        Returns: undefined
+      }
       admin_exists: { Args: never; Returns: boolean }
       book_appointment: {
         Args: {
@@ -358,20 +536,6 @@ export type Database = {
       cancel_appointment: {
         Args: { _id: string; _phone: string }
         Returns: undefined
-      }
-      create_business: {
-        Args: {
-          _close: string
-          _interval: number
-          _name: string
-          _open: string
-          _plan: string
-          _segment: string
-          _services: Json
-          _slug: string
-          _whatsapp: string
-        }
-        Returns: string
       }
       find_my_appointment: {
         Args: { _phone: string }
@@ -391,29 +555,9 @@ export type Database = {
         }
         Returns: boolean
       }
-      is_business_owner: { Args: { _business_id: string }; Returns: boolean }
       reschedule_appointment: {
         Args: { _date: string; _id: string; _phone: string; _time: string }
         Returns: undefined
-      }
-      tenant_book: {
-        Args: {
-          _business: string
-          _date: string
-          _name: string
-          _phone: string
-          _professional: string
-          _service: string
-          _time: string
-        }
-        Returns: string
-      }
-      tenant_occupied: {
-        Args: { _business: string; _date: string; _professional: string }
-        Returns: {
-          duration: number
-          time: string
-        }[]
       }
     }
     Enums: {
