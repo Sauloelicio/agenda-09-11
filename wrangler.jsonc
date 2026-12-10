@@ -10,6 +10,7 @@
   },
   "assets": {
     "directory": "./dist",
+    "binding": "ASSETS",
     // SPA: qualquer rota que não exista em ./dist cai no index.html (sem 404)
     "not_found_handling": "single-page-application"
   },

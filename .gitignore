@@ -20,6 +20,9 @@ dist-ssr
 # Supabase CLI
 supabase/.temp
 
+# Wrangler
+.wrangler/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

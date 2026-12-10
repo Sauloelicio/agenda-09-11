@@ -1,9 +1,14 @@
 // Worker Cloudflare: dispara a Edge Function de faturamento duas vezes ao dia.
 // As rotas HTTP continuam sendo servidas pelos assets (SPA).
+interface AssetFetcher {
+  fetch(request: Request): Promise<Response>
+}
+
 interface BillingCronEnv {
   SUPABASE_URL: string
   SUPABASE_SERVICE_ROLE_KEY: string
   CRON_SECRET: string
+  ASSETS: AssetFetcher
 }
 
 interface ScheduledControllerLike {
@@ -61,7 +66,12 @@ export default {
     ctx.waitUntil(promise)
   },
 
-  async fetch(): Promise<Response> {
-    return new Response('Not Found', { status: 404 })
+  async fetch(request: Request, env: BillingCronEnv): Promise<Response> {
+    // GET/HEAD vão para os assets; o not_found_handling do wrangler.jsonc
+    // devolve o index.html nas rotas do SPA (ex.: /login, /admin).
+    if (request.method !== 'GET' && request.method !== 'HEAD') {
+      return new Response('Method Not Allowed', { status: 405 })
+    }
+    return env.ASSETS.fetch(request)
   },
 }
