@@ -370,14 +370,14 @@ export const LandingPage = () => {
               className="flex w-full max-w-3xl flex-col items-center"
             >
               <h1 className="font-serif text-[clamp(2.6rem,7.5vw,4.9rem)] leading-[0.96] tracking-[-0.025em] text-lp-offwhite [text-wrap:balance]">
-                Seu neg?cio no ritmo certo.
+                Seu negócio no ritmo certo.
                 <span className="mt-2 block italic text-lp-champagne">
-                  Seus clientes no hor?rio deles.
+                  Seu cliente no horário deles.
                 </span>
               </h1>
 
               <p className="mt-6 max-w-xl text-[15px] leading-relaxed text-lp-offwhite/75 sm:text-lg sm:leading-relaxed">
-                Agendamento online simples para seus clientes e mais organiza??o para o seu dia.
+                Agendamento online simples para seus clientes e mais organização para o seu dia.
               </p>
 
               {/* Dois bot?es principais centralizados */}
