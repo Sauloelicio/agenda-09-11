@@ -28,19 +28,21 @@ export type LandingSegment = {
   meta: string;
   highlight: string;
   featured?: boolean;
+  href?: string;
+  external?: boolean;
 };
 
 export const segments: LandingSegment[] = [
   {
     id: 'barbearia',
     name: 'Barbearia Vintage Club',
-    category: 'Barbearia & salão',
+    category: 'Barbearia & sal?o',
     description:
-      'Cortes clássicos, barba na toalha quente e combos. O cliente escolhe o serviço, o barbeiro e o melhor horário.',
+      'Cortes cl?ssicos, barba na toalha quente e combos. O cliente escolhe o servi?o, o barbeiro e o melhor hor?rio.',
     slug: 'barbearia-vintage',
     image: '/images/barber.jpg',
     imageAlt: 'Barbeiro finalizando o corte de um cliente',
-    meta: '3 serviços · 2 profissionais',
+    meta: '3 servi?os ? 2 profissionais',
     highlight: 'Agenda por profissional',
     featured: true,
   },
@@ -49,23 +51,47 @@ export const segments: LandingSegment[] = [
     name: 'Laryssa Resende Nails',
     category: 'Beleza & unhas',
     description:
-      'Serviços com durações e preços diferentes, respeitando o tempo de cada procedimento.',
+      'Servi?os com dura??es e pre?os diferentes, respeitando o tempo de cada procedimento.',
     slug: 'laryssa-nails',
     image: '/images/nails.jpg',
     imageAlt: 'Profissional finalizando as unhas de uma cliente',
-    meta: '4 serviços · 1 profissional',
-    highlight: 'Duração por serviço',
+    meta: '4 servi?os ? 1 profissional',
+    highlight: 'Dura??o por servi?o',
+  },
+  {
+    id: 'salao',
+    name: 'Studio Lumi?re',
+    category: 'Sal?o de beleza',
+    description:
+      'Corte, colora??o e tratamentos com hor?rios organizados para uma experi?ncia leve e pontual.',
+    slug: 'salao-lumiere',
+    image: '/images/salon.jpg',
+    imageAlt: 'Profissional cuidando do cabelo de uma cliente em sal?o de beleza',
+    meta: '5 servi?os ? 3 profissionais',
+    highlight: 'Agenda por atendimento',
+  },
+  {
+    id: 'petshop',
+    name: 'Pet Care & Banho',
+    category: 'Pet shop',
+    description:
+      'Banho, tosa e cuidados para pets com agendamento r?pido e rotina organizada para os tutores.',
+    slug: 'pet-care',
+    image: '/images/petshop.jpg',
+    imageAlt: 'Cachorro sendo cuidado em atendimento de pet shop',
+    meta: '4 servi?os ? 2 profissionais',
+    highlight: 'Agendamento para pets',
   },
   {
     id: 'academia',
     name: 'Iron Gym & Cross',
     category: 'Academia & turmas',
     description:
-      'Aulas coletivas com vagas limitadas, instrutores diferentes e controle de lotação por horário.',
+      'Aulas coletivas com vagas limitadas, instrutores diferentes e controle de lota??o por hor?rio.',
     slug: 'iron-gym',
     image: '/images/gym.jpg',
     imageAlt: 'Turma treinando com pesos em uma academia',
-    meta: '3 aulas · 2 instrutores',
+    meta: '3 aulas ? 2 instrutores',
     highlight: 'Vagas por turma',
   },
 ];

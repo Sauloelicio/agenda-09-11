@@ -79,6 +79,54 @@ export const INITIAL_TENANTS: Tenant[] = [
       booking_mode: 'time',
     },
   },
+  {
+    id: 'tenant-salon-4',
+    slug: 'salao-lumiere',
+    name: 'Studio Lumi?re',
+    segment: 'salon',
+    phone: '11988776655',
+    email: 'contato@studiolumiere.com',
+    primary_color: '#c08497',
+    bio: 'Corte, colora??o e tratamentos personalizados em um ambiente acolhedor.',
+    address: 'Rua Oscar Freire, 980 - Jardins',
+    plan: 'pro',
+    trial_ends_at: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString(),
+    created_at: new Date().toISOString(),
+    settings: {
+      open_time: '09:00',
+      close_time: '19:00',
+      lunch_start: '12:00',
+      lunch_end: '13:00',
+      service_minutes: 60,
+      slot_interval_minutes: 30,
+      open_weekdays: [1, 2, 3, 4, 5, 6],
+      booking_mode: 'time',
+    },
+  },
+  {
+    id: 'tenant-pet-5',
+    slug: 'pet-care',
+    name: 'Pet Care & Banho',
+    segment: 'services',
+    phone: '11977665544',
+    email: 'contato@petcare.com',
+    primary_color: '#22a06a',
+    bio: 'Banho, tosa e cuidados com carinho para o seu pet, com hor?rio marcado.',
+    address: 'Av. Paulista, 1500 - Bela Vista',
+    plan: 'basic',
+    trial_ends_at: new Date(Date.now() + 10 * 24 * 60 * 60 * 1000).toISOString(),
+    created_at: new Date().toISOString(),
+    settings: {
+      open_time: '08:00',
+      close_time: '18:00',
+      lunch_start: '12:00',
+      lunch_end: '13:00',
+      service_minutes: 60,
+      slot_interval_minutes: 30,
+      open_weekdays: [1, 2, 3, 4, 5, 6],
+      booking_mode: 'time',
+    },
+  },
 ];
 
 export const INITIAL_SERVICES: Service[] = [
@@ -97,6 +145,18 @@ export const INITIAL_SERVICES: Service[] = [
   { id: 'srv-8', tenant_id: 'tenant-gym-3', name: 'Aula de Spinning Cardio', duration_minutes: 50, price: 35, max_capacity: 15, active: true, sort_order: 1 },
   { id: 'srv-9', tenant_id: 'tenant-gym-3', name: 'Cross Training / WOD', duration_minutes: 60, price: 40, max_capacity: 18, active: true, sort_order: 2 },
   { id: 'srv-10', tenant_id: 'tenant-gym-3', name: 'Pilates Solo & Mobilidade', duration_minutes: 50, price: 45, max_capacity: 10, active: true, sort_order: 3 },
+
+  // Studio Lumi?re (Sal?o)
+  { id: 'srv-11', tenant_id: 'tenant-salon-4', name: 'Corte Feminino & Finaliza??o', duration_minutes: 60, price: 120, max_capacity: 1, active: true, sort_order: 1 },
+  { id: 'srv-12', tenant_id: 'tenant-salon-4', name: 'Escova Modelada', duration_minutes: 45, price: 80, max_capacity: 1, active: true, sort_order: 2 },
+  { id: 'srv-13', tenant_id: 'tenant-salon-4', name: 'Colora??o Completa', duration_minutes: 120, price: 220, max_capacity: 1, active: true, sort_order: 3 },
+  { id: 'srv-14', tenant_id: 'tenant-salon-4', name: 'Hidrata??o & Tratamento', duration_minutes: 50, price: 95, max_capacity: 1, active: true, sort_order: 4 },
+
+  // Pet Care (Pet shop)
+  { id: 'srv-15', tenant_id: 'tenant-pet-5', name: 'Banho Completo', duration_minutes: 60, price: 70, max_capacity: 1, active: true, sort_order: 1 },
+  { id: 'srv-16', tenant_id: 'tenant-pet-5', name: 'Banho & Tosa Higi?nica', duration_minutes: 90, price: 110, max_capacity: 1, active: true, sort_order: 2 },
+  { id: 'srv-17', tenant_id: 'tenant-pet-5', name: 'Tosa Completa', duration_minutes: 90, price: 130, max_capacity: 1, active: true, sort_order: 3 },
+  { id: 'srv-18', tenant_id: 'tenant-pet-5', name: 'Hidrata??o de Pelos', duration_minutes: 40, price: 60, max_capacity: 1, active: true, sort_order: 4 },
 ];
 
 export const INITIAL_PROFESSIONALS: Professional[] = [
@@ -108,6 +168,12 @@ export const INITIAL_PROFESSIONALS: Professional[] = [
   // Gym
   { id: 'pro-4', tenant_id: 'tenant-gym-3', name: 'Coach Ricardo', role: 'Instrutor de Spinning & Funcional', active: true, phone: '21988880001' },
   { id: 'pro-5', tenant_id: 'tenant-gym-3', name: 'Coach Camila', role: 'Treinadora Cross & Pilates', active: true, phone: '21988880002' },
+  // Sal?o
+  { id: 'pro-6', tenant_id: 'tenant-salon-4', name: 'Juliana Costa', role: 'Cabeleireira & Colorista', active: true, phone: '11977770001' },
+  { id: 'pro-7', tenant_id: 'tenant-salon-4', name: 'Bianca Alves', role: 'Hair Stylist', active: true, phone: '11977770002' },
+  // Pet shop
+  { id: 'pro-8', tenant_id: 'tenant-pet-5', name: 'Rafaela Lima', role: 'Groomer', active: true, phone: '11966660001' },
+  { id: 'pro-9', tenant_id: 'tenant-pet-5', name: 'Diego Santos', role: 'Banhista & Tosador', active: true, phone: '11966660002' },
 ];
 
 const today = addDays(0);

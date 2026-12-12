@@ -88,7 +88,7 @@ export const DemoBar = () => {
               Veja como clientes fazem o agendamento em cada tipo de negócio:
             </p>
 
-            <div className="grid grid-cols-3 gap-1.5 text-xs">
+            <div className="grid grid-cols-2 gap-1.5 text-xs sm:grid-cols-3">
               <Button
                 size="sm"
                 variant={location.pathname === '/laryssa-nails' ? 'default' : 'outline'}
@@ -107,6 +107,26 @@ export const DemoBar = () => {
               >
                 <Scissors className="h-3 w-3 mr-1 text-amber-500" />
                 Barbearia
+              </Button>
+
+              <Button
+                size="sm"
+                variant={location.pathname === '/salao-lumiere' ? 'default' : 'outline'}
+                className="h-8 text-[11px] px-2 font-medium"
+                onClick={() => goToTenant('salao-lumiere')}
+              >
+                <Sparkles className="h-3 w-3 mr-1 text-rose-400" />
+                Sal?o
+              </Button>
+
+              <Button
+                size="sm"
+                variant={location.pathname === '/pet-care' ? 'default' : 'outline'}
+                className="h-8 text-[11px] px-2 font-medium"
+                onClick={() => goToTenant('pet-care')}
+              >
+                <Sparkles className="h-3 w-3 mr-1 text-emerald-500" />
+                Pet Shop
               </Button>
 
               <Button
